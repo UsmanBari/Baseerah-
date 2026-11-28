@@ -961,6 +961,7 @@ export const UIComponents = {
                   <button type="button" class="mode-pill-btn ${state.quranReminder.order === 'random' ? 'active' : ''}" data-quran-order="random">${t("ayahOrderRandom", state.lang)}</button>
                 </div>
               </div>
+              <button type="button" class="btn-notif-test btn-quran-sample ${!state.quranReminder.enabled ? 'is-off' : ''}" id="btn-quran-sample">${Icons.bell(16)} <span>${t("quranSampleBtn", state.lang)}</span></button>
               <p class="settings-help-text reminder-order-help ${!state.quranReminder.enabled ? 'is-off' : ''}" id="quran-reminder-order-help">${t(state.quranReminder.order === "random" ? "ayahOrderRandomHelp" : "ayahOrderLinearHelp", state.lang)}</p>
             </div>
 
@@ -1414,7 +1415,7 @@ export const UIComponents = {
         }
         state.quranReminder = { enabled: on };
         setReminderPills("data-quran-reminder", on);
-        ["#quran-reminder-time-line", "#quran-reminder-order-line", "#quran-reminder-order-help"].forEach((sel) => {
+        ["#quran-reminder-time-line", "#quran-reminder-order-line", "#quran-reminder-order-help", "#btn-quran-sample"].forEach((sel) => {
           const line = sheet.querySelector(sel);
           if (line) line.classList.toggle("is-off", !on);
         });
@@ -1456,6 +1457,14 @@ export const UIComponents = {
         state.sunriseReminder = { enabled: on };
         setReminderPills("data-sunrise-reminder", on);
       });
+    });
+    const quranSample = sheet.querySelector("#btn-quran-sample");
+    if (quranSample) quranSample.addEventListener("click", async () => {
+      quranSample.disabled = true;
+      const res = await NotificationManager.sendTestNotification("quran");
+      quranSample.disabled = false;
+      if (res && res.success) UIComponents.showToast(t("quranSampleSent", state.lang));
+      else showPermissionProblem(res || {});
     });
     const testBtn = sheet.querySelector("#btn-notif-test");
     if (testBtn) {

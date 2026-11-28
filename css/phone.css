@@ -1714,3 +1714,4 @@ body.kiosk-locked .btn-word-save { display: none !important; }
 .screen-attract.is-very-long .attract-ur { font-size: clamp(13px, min(1.6vw, 2.3vh), 20px); }
 .screen-attract.is-very-long .attract-en { font-size: clamp(12px, min(1.15vw, 1.8vh), 15px); }
 .screen-attract .attract-prompt { padding: 0; }
+.btn-quran-sample { margin-top: 10px; } .btn-quran-sample.is-off { display: none; }

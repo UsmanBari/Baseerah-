@@ -2139,6 +2139,12 @@
     },
     "شکلیں": {
       "reason": "UI label in Urdu"
+    },
+    "نمونہ": {
+      "reason": "UI label in Urdu"
+    },
+    "یاددہانی": {
+      "reason": "UI label in Urdu"
     }
   },
   "js/core/morphology.js": {

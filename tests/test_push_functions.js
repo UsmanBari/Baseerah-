@@ -198,7 +198,20 @@ function savedRecord(over = {}) {
   assert.strictEqual(gone.status, 410);
   const badReq = await handleTest(post("/t", { subscription: { endpoint: "nope" } }), { webpush: wp });
   assert.strictEqual(badReq.status, 400);
-  console.log("  PASS 8: test notification endpoint");
+  // "Send a sample Quran reminder": same text as the real daily one, position unchanged
+  const { endpointHash } = await import("../netlify/lib/push-common.mjs");
+  const qstore = mockStore();
+  const rec = savedRecord({ quranReminder: { enabled: true, time: "07:00" } });
+  rec.quranLinearIndex = 7; // Al-Baqarah 2:1
+  qstore.memory.set(`sub_${endpointHash(base.subscription.endpoint)}`, JSON.stringify(rec));
+  const qwp = mockWebpush();
+  const sample = await handleTest(post("/t", { subscription: { ...base.subscription, endpoint: base.subscription.endpoint }, kind: "quran" }), { webpush: qwp, store: qstore });
+  assert.strictEqual(sample.status, 200);
+  assert.strictEqual(qwp.sent[0].payload.title, "Your next ayahs");
+  assert(/Al-Baqarah 2:1/.test(qwp.sent[0].payload.body), qwp.sent[0].payload.body);
+  assert.strictEqual(qwp.sent[0].payload.data.url, "/#quran/2/1");
+  assert.strictEqual(JSON.parse(qstore.memory.get(`sub_${endpointHash(base.subscription.endpoint)}`)).quranLinearIndex, 7);
+  console.log("  PASS 8: test notification endpoint (+ Quran sample)");
 }
 
 // 9. Prayer body names the next prayer; Quran reminder carries actions; ayah text is complete

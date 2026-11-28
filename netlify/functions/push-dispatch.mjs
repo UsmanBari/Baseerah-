@@ -122,6 +122,22 @@ function passageBody(p) {
   return `“${text}” (${name} ${ref})`;
 }
 
+/** The daily Quran notification for one phone (shared by the schedule and the "sample" button). */
+export function quranReminderFor(sub, dateTag) {
+  const qr = sub.quranReminder || {};
+  const order = qr.order === "random" ? "random" : "linear";
+  const p = order === "random"
+    ? randomAyahFor(dateTag, sub.endpointHash || "")
+    : linearPassage(sub.quranLinearIndex || 0);
+  return {
+    title: order === "random" ? "It's Quran time" : "Your next ayahs",
+    body: passageBody(p),
+    url: `/#quran/${p.surah}/${p.ayah}`,
+    ...(order === "linear" ? { setsLinearIndex: p.nextIndex } : {}),
+    actions: QURAN_ACTIONS
+  };
+}
+
 function truncate(text, max = 140) {
   if (!text || text.length <= max) return text;
   return text.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";
@@ -175,18 +191,7 @@ export function dueNotifications(sub, now) {
   if (qr.enabled !== false) {
     const target = typeof qr.minuteOfDay === "number" ? qr.minuteOfDay : 420;
     if (minuteDistance(local.minuteOfDay, target) * 60000 <= WINDOW_MS) {
-      const order = qr.order === "random" ? "random" : "linear";
-      const p = order === "random"
-        ? randomAyahFor(local.dateTag, sub.endpointHash || "")
-        : linearPassage(sub.quranLinearIndex || 0);
-      due.push({
-        tag: `quran-${local.dateTag}`,
-        title: order === "random" ? "It's Quran time" : "Your next ayahs",
-        body: passageBody(p),
-        url: `/#quran/${p.surah}/${p.ayah}`,
-        ...(order === "linear" ? { setsLinearIndex: p.nextIndex } : {}),
-        actions: QURAN_ACTIONS
-      });
+      due.push({ tag: `quran-${local.dateTag}`, ...quranReminderFor(sub, local.dateTag) });
     }
   }
   // 2b. "In 1 hour" follow-up the person asked for
