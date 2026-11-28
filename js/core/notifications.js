@@ -161,7 +161,7 @@ class NotificationEngine {
   }
 
   /** Sends a test notification to this phone through the server. */
-  async sendTestNotification() {
+  async sendTestNotification(kind = "") {
     const perm = await this.ensurePermission();
     if (!perm.success) return perm;
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) return { success: false, reason: "unsupported" };
@@ -171,7 +171,7 @@ class NotificationEngine {
       const res = await fetch("/.netlify/functions/push-test", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subscription: sub.toJSON() })
+        body: JSON.stringify({ subscription: sub.toJSON(), kind, quranReminder: kind === "quran" ? state.quranReminder : undefined })
       });
       if (res.ok) return { success: true };
       let msg = "";
