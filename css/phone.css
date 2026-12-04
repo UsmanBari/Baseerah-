@@ -1831,3 +1831,108 @@ body.kiosk-locked .btn-word-save { display: none !important; }
   .phone-mode-switch.mode-pill-toggle .mode-pill-btn { flex: 1; min-height: 42px; border-radius: 999px; border: 0; background: transparent; font: inherit; font-weight: 600; color: #0B4A3B; opacity: 1; cursor: pointer; }
   .phone-mode-switch.mode-pill-toggle .mode-pill-btn.active { background: var(--color-emerald-deep, #0f5c4a); color: #fff; }
 }
+
+/* ═══════════ Home v3: widget-style cards (sky colours follow the time of day) ═══════════ */
+.sky-card {
+  --sky-a: #2B5876; --sky-b: #4E4376; --sky-c: #8F94FB;
+  position: relative; overflow: hidden; isolation: isolate;
+  border: 0 !important; color: #fff !important;
+  background: linear-gradient(160deg, var(--sky-a) 0%, var(--sky-b) 58%, var(--sky-c) 120%) !important;
+  box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--sky-b) 70%, transparent), 0 2px 6px rgba(0,0,0,.08) !important;
+  border-radius: 26px !important;
+}
+.sky-card::before { /* soft light bloom */
+  content: ""; position: absolute; inset: -40% -20% auto auto; width: 70%; aspect-ratio: 1; z-index: -1;
+  background: radial-gradient(circle, rgba(255,255,255,.28), transparent 62%);
+}
+.sky-card[data-sky="night"]     { --sky-a: #0F1C3F; --sky-b: #1E2B5E; --sky-c: #3A3F8F; }
+.sky-card[data-sky="dawn"]      { --sky-a: #2E3A72; --sky-b: #7A5C9E; --sky-c: #F2A57E; }
+.sky-card[data-sky="morning"]   { --sky-a: #2F80B5; --sky-b: #56A8C9; --sky-c: #B8E3E6; }
+.sky-card[data-sky="day"]       { --sky-a: #1E6B8F; --sky-b: #2E9C9A; --sky-c: #9BD8C0; }
+.sky-card[data-sky="afternoon"] { --sky-a: #B5546A; --sky-b: #D9826B; --sky-c: #F2C38B; }
+.sky-card[data-sky="sunset"]    { --sky-a: #5B2A6E; --sky-b: #B4466B; --sky-c: #F08A5D; }
+
+.sky-hero { padding: 4px 2px 6px; }
+.sky-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.sky-next { font-size: 15px; font-weight: 600; opacity: .92; letter-spacing: .01em; }
+.sky-next-name { font-weight: 800; }
+.sky-countdown { font-size: clamp(34px, 9vw, 44px); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; text-shadow: 0 2px 12px rgba(0,0,0,.18); }
+.sky-time-chip { padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.28); backdrop-filter: blur(8px); font-weight: 700; font-size: 13px; white-space: nowrap; }
+.sky-arc { display: block; width: 100%; height: 74px; margin: 6px 0 2px; overflow: visible; }
+.sky-sun { fill: #FFE9A8; filter: drop-shadow(0 0 10px rgba(255,214,120,.95)) drop-shadow(0 0 22px rgba(255,190,90,.6)); }
+.sky-moon { fill: #F4F1E8; filter: drop-shadow(0 0 8px rgba(255,255,255,.7)); }
+.sky-timeline { position: relative; height: 42px; margin: 2px 8px 4px; }
+.sky-track { position: absolute; left: 0; right: 0; top: 7px; height: 3px; border-radius: 3px; background: rgba(255,255,255,.28); }
+.sky-fill { height: 100%; border-radius: inherit; background: #fff; box-shadow: 0 0 8px rgba(255,255,255,.7); }
+.sky-mark { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+[dir="rtl"] .sky-mark { transform: translateX(50%); }
+.sky-mark i { width: 9px; height: 9px; margin-top: 4px; border-radius: 50%; background: rgba(255,255,255,.55); }
+.sky-mark.is-past i { background: #fff; }
+.sky-mark.is-next i { width: 15px; height: 15px; margin-top: 1px; background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.28); }
+.sky-mark b { font-size: 10.5px; font-weight: 600; opacity: .85; white-space: nowrap; }
+.sky-mark.is-next b { font-weight: 800; opacity: 1; }
+
+/* contents of the old card sit on the sky as frosted glass */
+.sky-card .prayer-header { border-color: rgba(255,255,255,.2) !important; margin-top: 6px; }
+.sky-card .prayer-city-name, .sky-card .prayer-card-icon, .sky-card .next-prayer-countdown { color: #fff !important; }
+.sky-card .next-prayer-countdown { display: none !important; } /* shown big in the hero now */
+.sky-card .btn-location-geo { background: rgba(255,255,255,.16) !important; border: 1px solid rgba(255,255,255,.32) !important; color: #fff !important; }
+.sky-card .prayer-time-item { background: rgba(255,255,255,.14) !important; border: 1px solid rgba(255,255,255,.22) !important; color: #fff !important; backdrop-filter: blur(6px); }
+.sky-card .prayer-time-item * { color: #fff !important; }
+.sky-card .prayer-time-item.is-next { background: rgba(255,255,255,.95) !important; border-color: #fff !important; box-shadow: 0 8px 18px -8px rgba(0,0,0,.35); }
+.sky-card .prayer-time-item.is-next * { color: var(--sky-b) !important; }
+.sky-card .pt-iqamah { opacity: .85; }
+
+/* Streak card */
+.streak-card { margin: 14px 0 0; padding: 16px 18px; border-radius: 24px; color: #fff; background: linear-gradient(150deg, #0B3D33 0%, #0F5C4A 55%, #1F7A63 120%); box-shadow: 0 16px 34px -18px rgba(11,61,51,.8); }
+.streak-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.streak-head h3 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.streak-head p { margin: 4px 0 0; font-size: 13px; opacity: .82; line-height: 1.45; }
+.streak-flame { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-weight: 800; font-size: 18px; background: rgba(232,200,120,.18); border: 1px solid rgba(232,200,120,.5); color: #F3D98E; }
+.streak-days { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.streak-days li { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.sd-dot { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 800; border: 2px solid rgba(255,255,255,.35); color: #fff; }
+.streak-days li.done .sd-dot { background: #2BB673; border-color: #2BB673; box-shadow: 0 4px 10px -4px rgba(43,182,115,.9); }
+.streak-days li.today:not(.done) .sd-dot { border-color: #F3B44E; box-shadow: 0 0 0 3px rgba(243,180,78,.25); }
+.sd-label { font-size: 11px; font-weight: 600; opacity: .8; }
+.streak-days li.today .sd-label { color: #F3D98E; opacity: 1; }
+
+/* Ayah for today */
+.ayah-day-card { display: flex; flex-direction: column; gap: 8px; width: 100%; margin: 14px 0 0; padding: 18px; border: 0; border-radius: 24px; cursor: pointer; text-align: start; color: #FDF8EC; font: inherit;
+  background: radial-gradient(120% 90% at 85% 0%, rgba(232,200,120,.22), transparent 55%), linear-gradient(160deg, #123A33, #0B2A25); box-shadow: 0 16px 34px -18px rgba(11,42,37,.85); transition: transform 160ms ease-out; }
+.ayah-day-card:active { transform: scale(.985); }
+.adc-label { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #E8C878; }
+.adc-loading { height: 60px; border-radius: 12px; background: rgba(255,255,255,.06); }
+.adc-ar { font-family: var(--font-quran); font-size: clamp(22px, 6vw, 30px); line-height: 2; text-align: center; color: #FFF6DB; }
+.adc-tr { font-size: 14px; line-height: 1.7; opacity: .9; }
+.adc-tr[dir="rtl"] { font-family: var(--font-urdu); font-size: 17px; line-height: 2; }
+.adc-ref { font-size: 12px; font-weight: 600; color: #E8C878; opacity: .9; }
+
+/* Tools: colourful widget-style icons */
+.home-tool svg { padding: 9px; width: 42px !important; height: 42px !important; border-radius: 14px; color: #fff; box-shadow: 0 8px 16px -8px rgba(0,0,0,.4); }
+.home-tool[data-nav="learn"] svg   { background: linear-gradient(145deg, #6D5DF6, #9B7BF7); }
+.home-tool[data-nav="plan"] svg    { background: linear-gradient(145deg, #0F8F6E, #34C2A0); }
+.home-tool[data-nav="qibla"] svg   { background: linear-gradient(145deg, #2F80ED, #56CCF2); }
+.home-tool[data-nav="tasbeeh"] svg { background: linear-gradient(145deg, #D9536F, #F29A7E); }
+.home-tool { border-radius: 22px !important; box-shadow: 0 10px 24px -18px rgba(0,0,0,.35) !important; }
+
+/* List tiles: gradient icon chips, crisper cards (phone + kiosk) */
+.subtile-icon { background: linear-gradient(145deg, #0F5C4A, #1F8A6C) !important; color: #fff !important; border: 0 !important; box-shadow: 0 8px 16px -10px rgba(15,92,74,.9); }
+.subtile-icon svg { color: #fff !important; stroke: currentColor; }
+.home-v2-tile, .home-subtile { border-radius: 22px !important; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 28px -20px rgba(30,40,30,.45) !important; }
+.tile-wide-wbw .tile-icon-badge { background: linear-gradient(145deg, #C9A227, #E8C878) !important; color: #3D2E05 !important; border: 0 !important; }
+
+/* Dark theme: keep the cards rich, not muddy */
+[data-theme="dark"] .ayah-day-card { background: radial-gradient(120% 90% at 85% 0%, rgba(232,200,120,.18), transparent 55%), linear-gradient(160deg, #16302A, #0E211D); }
+@media (prefers-reduced-motion: reduce) { .ayah-day-card { transition: none; } }
+.sky-card .prayer-times-grid .prayer-time-item.is-next .pt-name,
+.sky-card .prayer-times-grid .prayer-time-item.is-next .pt-name-ur,
+.sky-card .prayer-times-grid .prayer-time-item.is-next .pt-time,
+.sky-card .prayer-times-grid .prayer-time-item.is-next .pt-ampm,
+.sky-card .prayer-times-grid .prayer-time-item.is-next .pt-iqamah { color: var(--sky-b) !important; }
+.sky-mark:first-of-type { transform: none; align-items: flex-start; }
+.sky-mark:last-of-type { transform: translateX(-100%); align-items: flex-end; }
+body:has(.sky-card) .hero-next-prayer { display: none !important; }
+.sky-card { margin-bottom: 0 !important; }
+.home-main-panel > .prayer-times-home-card.sky-card { margin-bottom: 0 !important; }
+.home-main-panel > .streak-card, .home-main-panel > .ayah-day-card { margin-top: 0 !important; }

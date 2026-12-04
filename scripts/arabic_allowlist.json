@@ -2187,6 +2187,24 @@
     },
     "آخر": {
       "reason": "UI label in Urdu"
+    },
+    "طلوع": {
+      "reason": "UI label in Urdu"
+    },
+    "نے": {
+      "reason": "UI label in Urdu"
+    },
+    "لیا۔": {
+      "reason": "UI label in Urdu"
+    },
+    "آئیں": {
+      "reason": "UI label in Urdu"
+    },
+    "رہے۔": {
+      "reason": "UI label in Urdu"
+    },
+    "ٹوٹے۔": {
+      "reason": "UI label in Urdu"
     }
   },
   "js/core/morphology.js": {
