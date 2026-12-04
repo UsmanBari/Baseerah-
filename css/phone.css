@@ -2015,3 +2015,47 @@ body:has(.sky-card) .hero-next-prayer { display: revert !important; }
   .home-subtiles-column > .tile-subtile { justify-content: flex-start !important; }
 }
 .home-subtiles-column > .tile-subtile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* ═══════════ Home v5: prayer times on top, Quran hero next ═══════════ */
+.home-main-panel > .prayer-times-home-card { order: 1 !important; }
+.home-main-panel > .home-tiles-grid { order: 2 !important; }
+.home-main-panel > .home-tools { order: 3 !important; }
+
+/* Header actions (search, settings) */
+.hero-actions { display: flex; gap: 10px; align-self: flex-start; }
+.hero-action { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; cursor: pointer;
+  color: #F3E6C4; background: rgba(255,255,255,.08); border: 1px solid rgba(232,200,120,.38); backdrop-filter: blur(6px);
+  transition: background-color 140ms ease-out, transform 120ms ease-out; }
+.hero-action:hover { background: rgba(255,255,255,.14); }
+.hero-action:active { transform: scale(.94); }
+.hero-action svg { width: 22px; height: 22px; }
+
+/* Prayer times banner: refined, compact, calm */
+.home-main-panel > .prayer-times-home-card {
+  padding: 14px 14px 12px !important; border-radius: 24px !important;
+  background: linear-gradient(160deg, #FFFDF8 0%, #F3F7F1 100%) !important;
+  border: 1px solid rgba(15,92,74,.12) !important;
+  box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 14px 30px -22px rgba(15,92,74,.55) !important;
+}
+.prayer-times-home-card .prayer-header { padding-bottom: 10px !important; margin-bottom: 10px !important; border-bottom: 1px dashed rgba(15,92,74,.18) !important; gap: 8px; flex-wrap: wrap; }
+.prayer-times-home-card .prayer-city-name { font-size: 16px !important; font-weight: 800 !important; letter-spacing: -.01em; }
+.prayer-times-home-card .next-prayer-countdown { display: flex !important; align-items: center; gap: 8px; order: 3; width: 100%; justify-content: space-between; font-size: 13px; }
+.prayer-times-home-card .countdown-badge { background: #0F5C4A !important; color: #fff !important; border-radius: 999px !important; padding: 4px 10px !important; font-weight: 800 !important; font-size: 12px !important; }
+.prayer-times-home-card .btn-location-geo { min-height: 34px !important; padding: 0 12px !important; font-size: 12.5px !important; }
+.prayer-times-home-card .prayer-times-grid { gap: 6px !important; }
+.prayer-times-home-card .prayer-time-item { border-radius: 16px !important; padding: 8px 4px !important; background: #fff !important; border: 1px solid rgba(15,92,74,.10) !important; }
+.prayer-times-home-card .prayer-time-item.is-next { background: linear-gradient(160deg, #0F5C4A, #0B3D33) !important; border-color: transparent !important; box-shadow: 0 10px 18px -10px rgba(11,61,51,.9) !important; }
+.prayer-times-home-card .prayer-time-item.is-next * { color: #fff !important; }
+.prayer-times-home-card .prayer-time-item.is-next .pt-name-ur { color: #E8C878 !important; }
+[data-theme="dark"] .home-main-panel > .prayer-times-home-card { background: linear-gradient(160deg, #1B2723, #15201C) !important; border-color: rgba(232,200,120,.18) !important; }
+[data-theme="dark"] .prayer-times-home-card .prayer-time-item:not(.is-next) { background: rgba(255,255,255,.04) !important; }
+
+/* Hero: a touch more depth */
+.quran-hero.home-v2-tile { margin-top: 2px; }
+.prayer-times-home-card .prayer-header { display: flex !important; flex-wrap: wrap !important; align-items: center !important; }
+.prayer-times-home-card .prayer-city-group { flex: 1 1 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.prayer-times-home-card .next-prayer-countdown { flex: 1 1 100% !important; max-width: 100% !important; text-align: start !important; flex-direction: row !important; }
+.prayer-times-home-card .next-prayer-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--color-text-secondary, #555) !important; }
+.prayer-times-home-card .next-prayer-title strong { color: #0B4A3B !important; }
+[data-theme="dark"] .prayer-times-home-card .next-prayer-title strong { color: #E8C878 !important; }
+.home-main-panel > .prayer-times-home-card { margin-bottom: 0 !important; }
