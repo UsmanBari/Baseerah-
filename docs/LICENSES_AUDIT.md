@@ -75,3 +75,8 @@
 - **Data:** Tarteel QUL "Word root" and "Word lemma" (qul.tarteel.ai/resources/morphology), downloaded 2026-11-27
 - **License:** UNKNOWN — same status as QUL Morphology Resource 77; covered under the Tarteel commercial-permission inquiry (`02_tarteel_qul_commercial_permission.md`).
 - **Modified:** converted to `data/morph/NNN.json` (word splits) and `data/roots.json` by `scripts/build_roots_morph.py`. Quran text is not changed.
+
+## Mushaf page numbers (Page view)
+- **Data:** page and juz of every ayah (standard 604-page Madani numbering), from `info.json` in fawazahmed0/quran-api
+- **License:** The Unlicense (public domain), https://github.com/fawazahmed0/quran-api. Derived from Tanzil metadata.
+- **Modified:** reduced to page starts + juz per page in `data/pages.json` by `scripts/build_pages.py`.

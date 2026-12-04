@@ -6,7 +6,7 @@ const TEXT_CACHE = "baseerah-quran-text-v1";
 const SURAH_COUNT = 114;
 const pad3 = (n) => String(n).padStart(3, "0");
 const EXTRA_FILES = [
-  "data/search_index.js", "data/metadata_extended.js", "data/word_freq.js", "data/vocab.js", "data/roots.json",
+  "data/search_index.js", "data/metadata_extended.js", "data/word_freq.js", "data/vocab.js", "data/roots.json", "data/pages.json",
   ...Array.from({ length: 114 }, (_, i) => `data/morph/${pad3(i + 1)}.json`),
   ...Array.from({ length: 114 }, (_, i) => `data/timings/alafasy/${pad3(i + 1)}.json`)
 ];

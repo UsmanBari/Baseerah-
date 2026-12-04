@@ -2145,6 +2145,21 @@
     },
     "یاددہانی": {
       "reason": "UI label in Urdu"
+    },
+    "بدلیں": {
+      "reason": "UI label in Urdu"
+    },
+    "ٹیپ": {
+      "reason": "UI label in Urdu"
+    },
+    "پارہ": {
+      "reason": "UI label in Urdu"
+    },
+    "اگلا": {
+      "reason": "UI label in Urdu"
+    },
+    "پچھلا": {
+      "reason": "UI label in Urdu"
     }
   },
   "js/core/morphology.js": {
@@ -11493,6 +11508,20 @@
     },
     "آ": {
       "reason": "Grammar particle / pronoun ending used to split words (not Quran text)"
+    }
+  },
+  "js/screens/quran-views.js": {
+    "ۖ": {
+      "reason": "Pause-mark regex range / Arabic digits / language label (not Quran text)"
+    },
+    "ۭ": {
+      "reason": "Pause-mark regex range / Arabic digits / language label (not Quran text)"
+    },
+    "اردو": {
+      "reason": "Pause-mark regex range / Arabic digits / language label (not Quran text)"
+    },
+    "٠١٢٣٤٥٦٧٨٩": {
+      "reason": "Pause-mark regex range / Arabic digits / language label (not Quran text)"
     }
   }
 }
