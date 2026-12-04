@@ -73,5 +73,7 @@ jobs:
       # The older tests/e2e suite was written for earlier designs; run it by
       # hand with `npm run test:e2e` while it is being updated.
       - name: Run app test suite
+        env:
+          TZ: Asia/Karachi   # prayer-time checks are written for Pakistan time
         run: |
           npm run test:ci
