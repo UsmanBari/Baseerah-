@@ -67,7 +67,7 @@ jobs:
 
       - name: Install shaping checker
         run: |
-          pip install uharfbuzz
+          pip install uharfbuzz fonttools
 
       # The maintained checks (the same ones run before every push).
       # The older tests/e2e suite was written for earlier designs; run it by
