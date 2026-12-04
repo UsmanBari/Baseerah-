@@ -41,11 +41,10 @@ const root = path.join(__dirname, "..");
     console.log("  PASS: surah picker search + jump");
 
     await p.locator(".qv-mode-switch [data-mode='page']").click();
-    await p.waitForSelector(".pv-page");
-    assert.match(await p.locator(".qv-page-meta").textContent(), /Page 562 · Juz 29/);
+    await p.waitForFunction(() => /Page 562 · Juz 29/.test((document.querySelector(".qv-page-meta") || {}).textContent || ""), null, { timeout: 15000 });
     await p.locator(".pv-btn[data-go='563']").click();
     await p.waitForFunction(() => location.hash === "#quran/67/13");
-    assert.match(await p.locator(".qv-page-meta").textContent(), /Page 563/);
+    await p.waitForFunction(() => /Page 563/.test((document.querySelector(".qv-page-meta") || {}).textContent || ""), null, { timeout: 15000 });
     console.log("  PASS: Page view — 604-page numbering and next page");
     for (const [c, sel] of [["tajweed", ".pv-text span[class*='tj-']"], ["meaning", ".pv-mw.c1"], ["parts", ".pv-page .morph-letter-prefix"]]) {
       await p.locator(`[data-colours='${c}']`).click();
