@@ -13,6 +13,7 @@ import { Storage } from "../core/storage.js";
 import { Integrity } from "../core/integrity.js";
 import { audioManager } from "../core/audio.js";
 import { UIComponents } from "../ui/components.js";
+import { renderArabicWordHtml, getMorphology } from "../core/morphology.js";
 
 const pad3 = (n) => String(n).padStart(3, "0");
 const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -162,9 +163,10 @@ const cleanGloss = (g) => String(g || "").replace(/\s+/g, " ").trim();
 export async function renderMeaningView(container, surahData, sNum, aNum) {
   const glossLang = state.settings.meaningGloss || (state.meaningDisplay === "en" ? "en" : "ur");
   const showFull = true;
+  const tajweedOn = state.settings.meaningTajweed === true;
   const ayahHtml = (a) => {
     const words = a.words || [];
-    const ar = words.map((w, i) => `<button type="button" class="mv-w c${i % 2}" data-w="${i}" lang="ar">${esc(cleanWord(w.ar))}</button>`).join(" ");
+    const ar = words.map((w, i) => `<button type="button" class="mv-w c${i % 2}" data-w="${i}" lang="ar">${tajweedOn && w.arTajweed ? w.arTajweed : esc(cleanWord(w.ar))}</button>`).join(" ");
     const gl = words.map((w, i) => `<span class="mv-g c${i % 2}" data-w="${i}">${esc(cleanGloss(w[glossLang]))}</span>`).join(glossLang === "ur" ? " " : " · ");
     const full = glossLang === "ur" ? a.ur : a.en;
     return `
@@ -181,10 +183,11 @@ export async function renderMeaningView(container, surahData, sNum, aNum) {
       </article>`;
   };
   container.innerHTML = `
-    <div class="screen active screen-quran qv-screen mv-screen">
+    <div class="screen active screen-quran qv-screen mv-screen ${tajweedOn ? "mv-tajweed" : ""}">
       ${headerHtml(surahData, "meaning")}
       <div class="mv-legend" dir="${state.lang === "ur" ? "rtl" : "ltr"}">
         <span>${t("meaningViewHint", state.lang)}</span>
+        <button type="button" class="mv-tj-toggle ${tajweedOn ? "active" : ""}" data-mv-tajweed aria-pressed="${tajweedOn}">${t("tajweedToggle", state.lang)}</button>
         <div class="mv-lang mode-pill-toggle toggle-compact" role="group" aria-label="${t("meaningLanguage", state.lang)}">
           <button type="button" class="mode-pill-btn ${glossLang === "ur" ? "active" : ""}" data-gloss="ur">اردو</button>
           <button type="button" class="mode-pill-btn ${glossLang === "en" ? "active" : ""}" data-gloss="en">English</button>
@@ -198,6 +201,11 @@ export async function renderMeaningView(container, surahData, sNum, aNum) {
 
   const rerender = () => renderMeaningViewRoute(container, sNum, aNum);
   wireHeader(container, rerender);
+  container.querySelectorAll("[data-mv-tajweed]").forEach((b) => b.addEventListener("click", () => {
+    state.settings.meaningTajweed = !tajweedOn;
+    Storage.saveSettings(state.settings);
+    rerender();
+  }));
   container.querySelectorAll("[data-gloss]").forEach((b) => b.addEventListener("click", () => {
     state.settings.meaningGloss = b.getAttribute("data-gloss");
     Storage.saveSettings(state.settings);
@@ -268,11 +276,31 @@ function trackVisible(container, selector, onSeen) {
 
 /* ── Page view ────────────────────────────────────────────────────────── */
 
+/* Page colours: Off · Tajweed · Meaning (word colours) · Word parts */
+const PAGE_COLOURS = ["off", "tajweed", "meaning", "parts"];
+
+function pageAyahHtml(sNum, a, colours) {
+  const words = a.words || [];
+  const joined = words.map((w) => w.ar).join(" ");
+  if (colours === "off" || !words.length || !String(a.arFull || "").startsWith(joined)) return esc(a.arFull);
+  const tail = esc(a.arFull.slice(joined.length)); // numbered end-of-ayah glyph
+  let body;
+  if (colours === "tajweed") {
+    body = words.map((w) => w.arTajweed || esc(w.ar)).join(" ");
+  } else if (colours === "meaning") {
+    body = words.map((w, i) => `<span class="pv-mw c${i % 2}">${esc(w.ar)}</span>`).join(" ");
+  } else {
+    body = words.map((w, i) => renderArabicWordHtml(w.ar, getMorphology(`${sNum}:${a.number}:${i + 1}`, w), true, "tint")).join(" ");
+  }
+  return body + tail;
+}
+
 const toArabicDigits = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
 
 export async function renderPageView(container, sNum, aNum) {
   container.innerHTML = `<div class="screen active screen-quran qv-screen"><div class="qv-loading" aria-busy="true"><div class="skeleton-tile"></div><div class="skeleton-tile"></div></div></div>`;
   const pages = await loadPages();
+  const colours = PAGE_COLOURS.includes(state.settings.pageColours) ? state.settings.pageColours : "off";
   if (!pages) { state.readingMode = "mushaf"; return router.resolveRoute(); }
   const page = pageOf(pages, sNum, aNum);
   const [s0, a0] = pages.p[page - 1];
@@ -295,18 +323,26 @@ export async function renderPageView(container, sNum, aNum) {
       <div class="pv-surah-head"><span lang="ar" dir="rtl">${esc(d.nameAr)}</span><small>${esc(d.nameEn)}</small></div>
       ${d.number !== 1 && d.number !== 9 ? `<p class="pv-bismillah" lang="ar" dir="rtl">${esc(window.BASEERAH_BISMILLAH || "")}</p>` : ""}` : "";
     const text = ayahs.map((a) => {
-      // The ayah's own Mushaf text, including its numbered end-of-ayah glyph.
-      return `<span class="pv-ayah" data-s="${d.number}" data-a="${a.number}" tabindex="0" role="button">${esc(a.arFull)}</span>`;
+      return `<span class="pv-ayah" data-s="${d.number}" data-a="${a.number}" tabindex="0" role="button">${pageAyahHtml(d.number, a, colours)}</span>`;
     }).join(" ");
     return `${head}<p class="pv-text" lang="ar" dir="rtl">${text}</p>`;
   }).join("");
 
   const juz = pages.j[page - 1];
+  const colourBar = `
+    <div class="pv-colours" role="group" aria-label="${t("pageColoursLabel", state.lang)}">
+      <span class="pv-colours-label">${t("pageColoursLabel", state.lang)}</span>
+      <div class="mode-pill-toggle toggle-compact pv-colour-pills">
+        ${PAGE_COLOURS.map((c) => `<button type="button" class="mode-pill-btn ${c === colours ? "active" : ""}" data-colours="${c}" aria-pressed="${c === colours}">${t(`pageColours_${c}`, state.lang)}</button>`).join("")}
+      </div>
+      ${colours !== "off" ? `<p class="pv-colours-hint">${t(`pageColoursHint_${colours}`, state.lang)}</p>` : ""}
+    </div>`;
   container.innerHTML = `
     <div class="screen active screen-quran qv-screen pv-screen">
       ${headerHtml(main, "page", `<span class="qv-page-meta">${t("pageWord", state.lang)} ${page} · ${t("juzWord", state.lang)} ${juz}</span>`)}
       <main class="pv-wrap">
-        <div class="pv-page" dir="rtl">
+        ${colourBar}
+        <div class="pv-page pv-colours-${colours}" dir="rtl">
           <div class="pv-frame">${pageHtml}</div>
           <div class="pv-footer"><span>${toArabicDigits(page)}</span></div>
         </div>
@@ -325,6 +361,11 @@ export async function renderPageView(container, sNum, aNum) {
     router.navigate(`quran/${s}/${a}`);
   };
   wireHeader(container, () => renderPageView(container, sNum, aNum));
+  container.querySelectorAll("[data-colours]").forEach((b) => b.addEventListener("click", () => {
+    state.settings.pageColours = b.getAttribute("data-colours");
+    Storage.saveSettings(state.settings);
+    renderPageView(container, sNum, aNum);
+  }));
   container.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => goPage(Number(b.getAttribute("data-go")))));
   // Swipe: Quran pages turn right-to-left (swipe right = next page).
   const pv = container.querySelector(".pv-page");

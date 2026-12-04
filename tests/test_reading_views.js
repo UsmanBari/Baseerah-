@@ -47,6 +47,14 @@ const root = path.join(__dirname, "..");
     await p.waitForFunction(() => location.hash === "#quran/67/13");
     assert.match(await p.locator(".qv-page-meta").textContent(), /Page 563/);
     console.log("  PASS: Page view — 604-page numbering and next page");
+    for (const [c, sel] of [["tajweed", ".pv-text span[class*='tj-']"], ["meaning", ".pv-mw.c1"], ["parts", ".pv-page .morph-letter-prefix"]]) {
+      await p.locator(`[data-colours='${c}']`).click();
+      await p.waitForSelector(sel);
+      assert.ok(await p.locator(sel).count() > 5, `page colours: ${c}`);
+    }
+    await p.locator("[data-colours='off']").click();
+    await p.waitForSelector(".pv-colours-off");
+    console.log("  PASS: Page view colours — Tajweed, Meaning, Word parts, Off");
 
     await p.locator(".qv-mode-switch [data-mode='mushaf']").click();
     await p.waitForSelector("[data-surah-picker]");
