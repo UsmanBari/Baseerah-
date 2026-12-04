@@ -1936,3 +1936,82 @@ body:has(.sky-card) .hero-next-prayer { display: none !important; }
 .sky-card { margin-bottom: 0 !important; }
 .home-main-panel > .prayer-times-home-card.sky-card { margin-bottom: 0 !important; }
 .home-main-panel > .streak-card, .home-main-panel > .ayah-day-card { margin-top: 0 !important; }
+
+/* ═══════════ Home v4: Quran first ═══════════ */
+/* Order: header → Quran hero + main tiles → tools → prayer times → footer */
+.home-main-panel > .home-top-bar { order: 0; }
+.home-main-panel > .continue-reading-container { display: none !important; } /* merged into the hero */
+.home-main-panel > .home-tiles-grid { order: 1; }
+.home-main-panel > .home-tools { order: 2; }
+.home-main-panel > .prayer-times-home-card { order: 3; }
+.home-main-panel > .ramadan-card, .home-main-panel > [class*="ramadan"] { order: 4; }
+.home-main-panel > .home-v2-footer { order: 9; }
+body:has(.sky-card) .hero-next-prayer { display: revert !important; }
+
+/* Quran hero */
+.quran-hero.home-v2-tile {
+  display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 14px !important;
+  padding: 20px 20px 18px !important; text-align: start; color: #FDF8EC !important; border: 0 !important;
+  border-radius: 28px !important; position: relative; overflow: hidden; isolation: isolate; min-height: 0 !important;
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgba(232,200,120,.20), transparent 60%),
+    radial-gradient(70% 60% at 0% 100%, rgba(52,194,160,.18), transparent 60%),
+    linear-gradient(155deg, #0E4A3D 0%, #0B3A31 55%, #082A24 100%) !important;
+  box-shadow: 0 24px 48px -26px rgba(8,42,36,.9), 0 2px 6px rgba(0,0,0,.08) !important;
+}
+.quran-hero::after { /* faint geometric pattern */
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: .07; pointer-events: none;
+  background-image: var(--pattern-star); background-size: 90px;
+}
+.qh-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.qh-label { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #E8C878; }
+.qh-modes { font-size: 11px; font-weight: 600; color: rgba(253,248,236,.6); }
+.qh-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.qh-names { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.qh-en { font-size: clamp(24px, 6.4vw, 30px); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; color: #fff; }
+.qh-sub { font-size: 13px; font-weight: 600; color: rgba(253,248,236,.72); }
+.qh-ar { font-family: var(--font-quran); font-size: clamp(32px, 9vw, 44px); line-height: 1.2; color: #E8C878; flex: none; }
+.qh-ayah {
+  display: block; font-family: var(--font-quran); font-size: clamp(20px, 5.6vw, 26px); line-height: 2; color: #FFF6DB;
+  padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(232,200,120,.18);
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-align: center;
+}
+.qh-progress { display: block; height: 4px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden; }
+.qh-progress > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #C9A227, #F3D98E); }
+.qh-cta { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px; background: #E8C878; color: #10382F; font-weight: 800; font-size: 14px; box-shadow: 0 8px 18px -10px rgba(232,200,120,.9); }
+[dir="rtl"] .qh-cta span { transform: scaleX(-1); display: inline-block; }
+.quran-hero:active { transform: scale(.99); }
+
+/* Learn Namaz: lighter, so the Quran hero leads */
+.tile-namaz-emerald.home-v2-tile {
+  background: linear-gradient(135deg, #FFFDF7, #F4EEDD) !important; color: var(--color-ink) !important;
+  border: 1px solid rgba(201,162,39,.35) !important;
+}
+.tile-namaz-emerald .tile-title-gold, .tile-namaz-emerald h3 { color: #0B4A3B !important; }
+.tile-namaz-emerald .tile-desc-light, .tile-namaz-emerald p { color: var(--color-text-secondary, #555) !important; }
+.tile-namaz-emerald .gold-badge-solid { background: linear-gradient(145deg, #0F5C4A, #1F8A6C) !important; color: #fff !important; }
+.tile-namaz-emerald::before, .tile-namaz-emerald::after { opacity: 0 !important; }
+[data-theme="dark"] .tile-namaz-emerald.home-v2-tile { background: linear-gradient(135deg, #1B2723, #15201C) !important; }
+[data-theme="dark"] .tile-namaz-emerald .tile-title-gold, [data-theme="dark"] .tile-namaz-emerald h3 { color: #E8C878 !important; }
+
+/* Prayer times: a calm supporting card */
+.home-main-panel > .prayer-times-home-card { border: 1px solid var(--color-parchment-border, rgba(0,0,0,.08)) !important; box-shadow: 0 10px 24px -20px rgba(0,0,0,.35) !important; border-radius: 22px !important; }
+
+/* Header: next-prayer pill stays, refined */
+.hero-next-prayer { border-radius: 18px !important; background: rgba(255,255,255,.08) !important; border: 1px solid rgba(232,200,120,.45) !important; backdrop-filter: blur(6px); }
+/* Quick actions: 2-column grid on phones */
+@media (max-width: 599px) {
+  .home-v2 .home-tiles-grid .home-subtiles-column, .home-tiles-grid > .home-subtiles-column, body .home-subtiles-column { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 12px !important; }
+  .home-subtiles-column > .tile-subtile { flex-direction: column !important; align-items: flex-start !important; gap: 10px !important; padding: 14px !important; min-height: 0 !important; }
+  .home-subtiles-column > .tile-subtile:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row !important; align-items: center !important; }
+  .home-subtiles-column .subtile-text { display: flex; flex-direction: column; gap: 2px; }
+  .home-subtiles-column .subtile-text h3, .home-subtiles-column .subtile-title { font-size: 15px !important; line-height: 1.25; }
+  .home-subtiles-column .subtile-hint { font-size: 12px !important; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .home-subtiles-column .tile-subtile > svg:last-child, .home-subtiles-column .subtile-chevron, .home-subtiles-column .tile-arrow { display: none !important; }
+  .home-subtiles-column [lang="ur"], .home-subtiles-column .bi-ur { display: block; font-size: 13px !important; }
+}
+@media (max-width: 599px) {
+  .home-subtiles-column > .tile-subtile:not(:last-child)::after { display: none !important; }
+  .home-subtiles-column > .tile-subtile { justify-content: flex-start !important; }
+}
+.home-subtiles-column > .tile-subtile:last-child:nth-child(odd) { grid-column: 1 / -1; }

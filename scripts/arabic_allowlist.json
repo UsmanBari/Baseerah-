@@ -2205,6 +2205,12 @@
     },
     "ٹوٹے۔": {
       "reason": "UI label in Urdu"
+    },
+    "چنیں،": {
+      "reason": "UI label in Urdu"
+    },
+    "الفاتحہ": {
+      "reason": "UI label in Urdu"
     }
   },
   "js/core/morphology.js": {
