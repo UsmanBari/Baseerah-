@@ -202,8 +202,7 @@ export async function renderHomeScreen(container) {
 
           <!-- PRAYER TIMES CARD (Next prayer + countdown + 5 daily times) -->
           ${visibleSections.prayerTimes !== false && !state.isKiosk ? `
-          <div class="prayer-times-home-card sky-card" data-sky="${skyPeriod(prayerData)}" role="region" aria-label="${t("prayerTimes", state.lang)}">
-            ${skyHeroHtml(prayerData)}
+          <div class="prayer-times-home-card" role="region" aria-label="${t("prayerTimes", state.lang)}">
             <div class="prayer-header">
               <div class="prayer-city-group">
                 <span class="prayer-card-icon" aria-hidden="true">${Icons.mosque(20)}</span>
@@ -239,8 +238,7 @@ export async function renderHomeScreen(container) {
           ` : ""}
 
           ${state.isKiosk ? "" : ramadanHtml}
-          ${state.isKiosk ? "" : streakCardHtml()}
-          ${state.isKiosk ? "" : `<button type="button" class="ayah-day-card" id="ayah-day-card" aria-live="polite"><span class="adc-label">${t("ayahForToday", state.lang)}</span><span class="adc-loading"></span></button>`}
+
 
           ${!state.isKiosk ? `          <nav class="home-tools" aria-label="${t("homeTools", state.lang)}">
             <button type="button" class="home-tool" data-nav="learn">${Icons.cards(22)}<span>${t("toolLearn", state.lang)}</span></button>
@@ -252,37 +250,8 @@ export async function renderHomeScreen(container) {
           <div class="home-tiles-grid">
             <!-- 1. WIDE TOP TILE: Understand the Quran (Word by Word) with LIVE PREVIEW -->
             ${visibleSections.quran !== false ? `
-            <button type="button" class="home-v2-tile tile-wide-wbw" data-nav="${state.isKiosk ? "surahs" : `quran/${lastRead ? `${lastRead.surah}/${lastRead.ayah}` : "1/1"}`}">
-              <div class="tile-content">
-                <div class="tile-icon-badge gold-badge">
-                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-                    <line x1="8" y1="7" x2="16" y2="7"/>
-                    <line x1="8" y1="11" x2="16" y2="11"/>
-                  </svg>
-                </div>
-                <div class="tile-text-group">
-                  <h3 class="tile-title">${biLabel("understandQuranTitle", "quranCardUr")}</h3>
-                  <p class="tile-desc">${t("understandQuranSub", state.lang)}</p>
-                </div>
-              </div>
-
-              <!-- Live 2-tile interlinear preview -->
-              <div class="tile-live-preview" dir="rtl" aria-hidden="true">
-                <div class="mini-wbw-tile">
-                  <span class="mini-ar" lang="ar">بِسْمِ</span>
-                  <div class="mini-divider"></div>
-                  <span class="mini-ur" lang="ur">ساتھ نام</span>
-                  <span class="mini-en">In name</span>
-                </div>
-                <div class="mini-wbw-tile">
-                  <span class="mini-ar" lang="ar">اللّٰهِ</span>
-                  <div class="mini-divider"></div>
-                  <span class="mini-ur" lang="ur">اللہ کے</span>
-                  <span class="mini-en">of Allah</span>
-                </div>
-              </div>
+            <button type="button" class="home-v2-tile tile-wide-wbw quran-hero" data-nav="${state.isKiosk ? "surahs" : `quran/${lastRead ? `${lastRead.surah}/${lastRead.ayah}` : "1/1"}`}">
+              ${quranHeroInner(lastRead)}
             </button>
             ` : ""}
 
@@ -377,8 +346,7 @@ export async function renderHomeScreen(container) {
     </div>
   `;
 
-  startSkyTicker(container);
-  fillAyahOfDay(container);
+  fillQuranHero(container);
 
   // Start 20s cross-fade rotation for Ayah of the Moment
   if (featuredAyahs && featuredAyahs.length > 1) {
@@ -672,130 +640,48 @@ function preloadPopularSurahs() {
 }
 
 
-/* ── Sky card helpers (time-of-day colours, sun arc, prayer timeline) ── */
+/* ── Quran hero: the main thing on the home screen ── */
 
-/** Which part of the day it is, to pick the card's sky colours. */
-function skyPeriod(pd) {
-  const now = Date.now();
-  const at = (d) => (d instanceof Date ? d.getTime() : NaN);
-  if (now < at(pd.fajr)) return "night";
-  if (now < at(pd.sunrise)) return "dawn";
-  if (now < at(pd.dhuhr) - 2 * 3600e3) return "morning";
-  if (now < at(pd.asr)) return "day";
-  if (now < at(pd.maghrib) - 40 * 60e3) return "afternoon";
-  if (now < at(pd.isha)) return "sunset";
-  return "night";
+function surahInfo(n) {
+  return (window.BASEERAH_INDEX || [])[n - 1] || null;
 }
 
-function fmtHMS(ms) {
-  const sec = Math.max(0, Math.floor(ms / 1000));
-  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60;
-  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}`;
-}
-
-function skyHeroHtml(pd) {
-  const now = Date.now();
-  const T = (d) => (d instanceof Date ? d.getTime() : NaN);
-  const rise = T(pd.sunrise), set = T(pd.maghrib);
-  const isDay = now >= rise && now <= set;
-  // Sun (by day) or moon (by night) along the arc
-  let f;
-  if (isDay) f = (now - rise) / (set - rise);
-  else {
-    const nightStart = now > set ? set : set - 86400e3;
-    const nightEnd = now > set ? rise + 86400e3 : rise;
-    f = (now - nightStart) / (nightEnd - nightStart);
-  }
-  f = Math.min(1, Math.max(0, f));
-  const W = 300, H = 74, x = 10 + f * (W - 20), y = H - 6 - Math.sin(Math.PI * f) * (H - 16);
-  // Timeline: Fajr · Sunrise · Dhuhr · Asr · Maghrib · Isha
-  const marks = [["fajr", pd.fajr], ["sunrise", pd.sunrise], ["dhuhr", pd.dhuhr], ["asr", pd.asr], ["maghrib", pd.maghrib], ["isha", pd.isha]];
-  // Marks evenly spaced (readable labels); the fill moves through each gap by time.
-  const pts = marks.map(([, d]) => T(d));
-  const posOf = (i) => (i / (marks.length - 1)) * 100;
-  let nowPos = 0;
-  if (now >= pts[pts.length - 1]) nowPos = 100;
-  else for (let i = 0; i < pts.length - 1; i++) {
-    if (now >= pts[i] && now < pts[i + 1]) { nowPos = posOf(i) + ((now - pts[i]) / (pts[i + 1] - pts[i])) * (posOf(i + 1) - posOf(i)); break; }
-  }
-  const nextTs = T(pd.nextPrayerTime);
+function quranHeroInner(lastRead) {
+  const kiosk = state.isKiosk;
+  const sNum = !kiosk && lastRead ? lastRead.surah : 1;
+  const aNum = !kiosk && lastRead ? lastRead.ayah : 1;
+  const info = surahInfo(sNum);
+  const total = info && info.ayahCount ? info.ayahCount : 0;
+  const pct = total ? Math.max(2, Math.round((aNum / total) * 100)) : 0;
+  const label = kiosk ? t("heroReadQuran", state.lang) : lastRead ? t("continueReading", state.lang) : t("heroStartReading", state.lang);
   return `
-    <div class="sky-hero">
-      <div class="sky-top">
-        <div>
-          <div class="sky-next"><span class="sky-next-name">${t(pd.nextPrayer, state.lang)}</span> <span class="sky-in">${t("inWord", state.lang)}</span></div>
-          <div class="sky-countdown" data-target="${nextTs}" aria-live="off">${fmtHMS(nextTs - now)}</div>
-        </div>
-        <div class="sky-time-chip">${PrayerEngine.formatPrayerTime(pd.nextPrayerTime, state.lang)}</div>
-      </div>
-      <svg class="sky-arc" viewBox="0 0 ${W} ${H}" aria-hidden="true" preserveAspectRatio="none">
-        <path d="M10 ${H - 6} Q ${W / 2} ${-H + 26} ${W - 10} ${H - 6}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.5" stroke-dasharray="3 5"/>
-        <line x1="0" y1="${H - 6}" x2="${W}" y2="${H - 6}" stroke="rgba(255,255,255,.25)" stroke-width="1"/>
-        <circle cx="${x}" cy="${y}" r="${isDay ? 9 : 7}" class="${isDay ? "sky-sun" : "sky-moon"}"/>
-      </svg>
-      <div class="sky-timeline" aria-hidden="true">
-        <div class="sky-track"><div class="sky-fill" style="width:${nowPos}%"></div></div>
-        ${marks.map(([k, d]) => `<span class="sky-mark ${k === pd.nextPrayer ? "is-next" : ""} ${T(d) <= now ? "is-past" : ""}" style="left:${posOf(marks.findIndex((m) => m[0] === k))}%"><i></i><b>${k === "sunrise" ? t("sunriseShort", state.lang) : t(k, state.lang)}</b></span>`).join("")}
-      </div>
-    </div>`;
+    <span class="qh-top">
+      <span class="qh-label">${label}</span>
+      <span class="qh-modes">${t("heroModes", state.lang)}</span>
+    </span>
+    ${kiosk ? `
+    <span class="qh-main">
+      <span class="qh-names"><span class="qh-en">${t("understandQuranTitle", state.lang)}</span><span class="qh-sub">${t("heroKioskSub", state.lang)}</span></span>
+      <span class="qh-ar" lang="ar" dir="rtl">${t("quranCardUr", state.lang)}</span>
+    </span>` : `
+    <span class="qh-main">
+      <span class="qh-names"><span class="qh-en">${info ? info.nameEn : ""}</span><span class="qh-sub">${t("heroAyahOf", state.lang).replace("{a}", aNum).replace("{t}", total || "")}</span></span>
+      <span class="qh-ar" lang="ar" dir="rtl">${info ? info.nameAr : ""}</span>
+    </span>
+    <span class="qh-ayah" lang="ar" dir="rtl" data-hero-ayah="${sNum}:${aNum}">${window.BASEERAH_BISMILLAH || ""}</span>
+    <span class="qh-progress" aria-hidden="true"><span style="width:${pct}%"></span></span>`}
+    <span class="qh-cta">${kiosk ? t("heroChooseSurah", state.lang) : lastRead ? t("heroContinue", state.lang) : t("heroStart", state.lang)} <span aria-hidden="true">→</span></span>`;
 }
 
-function streakCardHtml() {
-  let days = [], n = 0;
-  try { days = ReadingTracker.lastDays(7); n = ReadingTracker.streak(); } catch (e) { return ""; }
-  const todayDone = days.length && days[days.length - 1].count > 0;
-  return `
-    <section class="streak-card" aria-label="${t("streakTitle", state.lang).replace("{n}", n)}">
-      <div class="streak-head">
-        <div>
-          <h3>${n > 0 ? t("streakTitle", state.lang).replace("{n}", n) : t("streakStart", state.lang)}</h3>
-          <p>${todayDone ? t("streakDoneToday", state.lang) : t("streakNudge", state.lang)}</p>
-        </div>
-        <span class="streak-flame" aria-hidden="true">${n}</span>
-      </div>
-      <ol class="streak-days">
-        ${days.map((d, i) => `<li class="${d.count > 0 ? "done" : ""} ${i === days.length - 1 ? "today" : ""}"><span class="sd-dot">${d.count > 0 ? "✓" : ""}</span><span class="sd-label">${i === days.length - 1 ? t("todayShort", state.lang) : d.label}</span></li>`).join("")}
-      </ol>
-    </section>`;
-}
-
-
-let _skyTimer = null;
-function startSkyTicker(container) {
-  clearInterval(_skyTimer);
-  const el = container.querySelector(".sky-countdown");
+/** Show the actual ayah the reader will continue from. */
+async function fillQuranHero(container) {
+  const el = container.querySelector("[data-hero-ayah]");
   if (!el) return;
-  const target = Number(el.getAttribute("data-target"));
-  _skyTimer = setInterval(() => {
-    if (!el.isConnected) { clearInterval(_skyTimer); return; }
-    const left = target - Date.now();
-    el.textContent = fmtHMS(left);
-    if (left <= 0) { clearInterval(_skyTimer); router.resolveRoute(); }
-  }, 1000);
-}
-
-/** "Ayah for today": one ayah from the reviewed kiosk list, same all day. */
-async function fillAyahOfDay(container) {
-  const card = container.querySelector("#ayah-day-card");
-  if (!card) return;
   try {
-    const list = (await (await fetch("data/kiosk_ayahs.json")).json()).ayahs || [];
-    if (!list.length) throw new Error("empty");
-    const d = new Date();
-    const idx = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400e3) % list.length;
-    const [s, a] = list[idx].split(":").map(Number);
+    const [s, a] = el.getAttribute("data-hero-ayah").split(":").map(Number);
     const { loadSurahData } = await import("./quran-views.js");
     const data = await loadSurahData(s);
     const ay = data.ayahs[a - 1];
-    if (!card.isConnected || !ay) return;
-    const tr = state.lang === "ur" || state.meaningDisplay === "ur" ? ay.ur : ay.en;
-    card.innerHTML = `
-      <span class="adc-label">${t("ayahForToday", state.lang)}</span>
-      <span class="adc-ar" lang="ar" dir="rtl">${ay.arFull}</span>
-      <span class="adc-tr" dir="${state.lang === "ur" || state.meaningDisplay === "ur" ? "rtl" : "ltr"}">${String(tr || "").replace(/\[\d+\]/g, "")}</span>
-      <span class="adc-ref">${data.nameEn} · ${s}:${a}</span>`;
-    card.addEventListener("click", () => router.navigate(`quran/${s}/${a}`));
-  } catch (e) {
-    card.remove();
-  }
+    if (ay && el.isConnected) el.textContent = ay.arFull;
+  } catch (e) { /* keep the Bismillah */ }
 }
