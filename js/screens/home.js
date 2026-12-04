@@ -139,11 +139,10 @@ export async function renderHomeScreen(container) {
                 <h1 class="hero-title-en">Baseerah</h1>
                 <p class="hero-tagline">${t("tagline", state.lang)}</p>
               </div>
-              ${visibleSections.prayerTimes !== false ? `
-              <div class="hero-next-prayer" aria-label="${t("nextPrayer", state.lang)}">
-                <span class="hnp-label">${t("nextPrayer", state.lang)}</span>
-                <span class="hnp-name">${t(prayerData.nextPrayer, state.lang)} <bdi dir="ltr">${PrayerEngine.formatPrayerTime(prayerData.nextPrayerTime, state.lang)}</bdi></span>
-                <span class="hnp-left">${PrayerEngine.formatCountdown(prayerData.remainingMinutes, state.lang)}</span>
+              ${!state.isKiosk ? `
+              <div class="hero-actions">
+                <button type="button" class="hero-action" data-nav="surahs/search" aria-label="${t("searchQuran", state.lang)}">${Icons.search(22)}</button>
+                <button type="button" class="hero-action" data-nav="settings" aria-label="${t("appSettings", state.lang)}">${Icons.settings(22)}</button>
               </div>` : ""}
             </div>
           </div>
