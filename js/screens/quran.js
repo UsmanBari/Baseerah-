@@ -534,7 +534,7 @@ export async function renderQuranScreen(container, params = []) {
 
           <!-- Reading Mode Switch (WBW / Mushaf) -->
           <div class="mode-pill-toggle mode-toggle segmented-control" role="group" aria-label="Reading Mode">
-            <button type="button" class="mode-pill-btn mode-btn active" data-mode="wbw">${t("readingModeWbw", state.lang)}</button>
+            <button type="button" class="mode-pill-btn mode-btn active" data-mode="wbw">${t("modeShortWbw", state.lang)}</button>
             <button type="button" class="mode-pill-btn mode-btn" data-mode="mushaf">${t("readingModeMushaf", state.lang)}</button>
             <button type="button" class="mode-pill-btn mode-btn" data-mode="meaning">${t("modeShortMeaning", state.lang)}</button>
             <button type="button" class="mode-pill-btn mode-btn" data-mode="page">${t("modeShortPage", state.lang)}</button>
@@ -1241,7 +1241,7 @@ function renderMushafView(container, surahData, sNum, aNum, totalAyahs, isUr) {
 
           <!-- Reading Mode Switch (WBW / Mushaf) -->
           <div class="mode-pill-toggle mode-toggle segmented-control" role="group" aria-label="Reading Mode">
-            <button type="button" class="mode-pill-btn mode-btn" data-mode="wbw">${t("readingModeWbw", state.lang)}</button>
+            <button type="button" class="mode-pill-btn mode-btn" data-mode="wbw">${t("modeShortWbw", state.lang)}</button>
             <button type="button" class="mode-pill-btn mode-btn active" data-mode="mushaf">${t("readingModeMushaf", state.lang)}</button>
             <button type="button" class="mode-pill-btn mode-btn" data-mode="meaning">${t("modeShortMeaning", state.lang)}</button>
             <button type="button" class="mode-pill-btn mode-btn" data-mode="page">${t("modeShortPage", state.lang)}</button>

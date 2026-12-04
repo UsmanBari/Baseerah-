@@ -2160,6 +2160,33 @@
     },
     "پچھلا": {
       "reason": "UI label in Urdu"
+    },
+    "وَ،": {
+      "reason": "UI label in Urdu"
+    },
+    "حصے": {
+      "reason": "UI label in Urdu"
+    },
+    "رنگوں": {
+      "reason": "UI label in Urdu"
+    },
+    "کلید": {
+      "reason": "UI label in Urdu"
+    },
+    "باری": {
+      "reason": "UI label in Urdu"
+    },
+    "سیاہ": {
+      "reason": "UI label in Urdu"
+    },
+    "سرخ،": {
+      "reason": "UI label in Urdu"
+    },
+    "سنہری": {
+      "reason": "UI label in Urdu"
+    },
+    "آخر": {
+      "reason": "UI label in Urdu"
     }
   },
   "js/core/morphology.js": {
