@@ -12,6 +12,7 @@ import { audioManager } from "../core/audio.js";
 import { OfflineAudio } from "../core/offline-audio.js";
 import { wakeLockManager } from "../core/wake-lock.js";
 import { renderArabicWordHtml, layoutUnderlineBars, getMorphology } from "../core/morphology.js";
+import { renderMeaningView, renderPageView, openSurahPicker, modeSwitchHtml } from "./quran-views.js";
 
 let selectedWordIndex = null;
 
@@ -340,6 +341,10 @@ export async function renderQuranScreen(container, params = []) {
 
   const meaningMode = state.meaningDisplay; // "both" | "ur" | "en"
 
+  // Mode: Meaning (colour-matched meanings) and Page (604-page Mushaf)
+  if (state.readingMode === "meaning") { renderMeaningView(container, surahData, sNum, aNum); return; }
+  if (state.readingMode === "page") { renderPageView(container, sNum, aNum); return; }
+
   // Mode: WBW vs Mushaf
   const isMushafMode = state.readingMode === "mushaf";
 
@@ -504,8 +509,8 @@ export async function renderQuranScreen(container, params = []) {
             <span class="btn-header-back-text">${isUr ? "فہرست" : "Surahs"}</span>
           </button>
 
-          <div class="header-surah-meta">
-            <span class="surah-name-gold" lang="ar" dir="rtl">${surahData.nameAr}</span>
+          <div class="header-surah-meta" data-surah-picker role="button" tabindex="0" aria-haspopup="dialog"><span class="sr-only">${t("chooseSurah", state.lang)}: </span>
+            <span class="surah-name-gold" lang="ar" dir="rtl">${surahData.nameAr} <span class="surah-chevron" aria-hidden="true">▾</span></span>
             <span class="surah-sub-info" dir="${isUr ? "rtl" : "ltr"}">
               <span>${isUr ? "سورت" : "Surah"} <bdi class="urdu-num">${isUr ? toUrduDigits(sNum) : sNum}</bdi></span>
               <span class="sub-dot" aria-hidden="true">·</span>
@@ -531,6 +536,8 @@ export async function renderQuranScreen(container, params = []) {
           <div class="mode-pill-toggle mode-toggle segmented-control" role="group" aria-label="Reading Mode">
             <button type="button" class="mode-pill-btn mode-btn active" data-mode="wbw">${t("readingModeWbw", state.lang)}</button>
             <button type="button" class="mode-pill-btn mode-btn" data-mode="mushaf">${t("readingModeMushaf", state.lang)}</button>
+            <button type="button" class="mode-pill-btn mode-btn" data-mode="meaning">${t("modeShortMeaning", state.lang)}</button>
+            <button type="button" class="mode-pill-btn mode-btn" data-mode="page">${t("modeShortPage", state.lang)}</button>
           </div>
 
           <!-- Tajweed Toggle Button -->
@@ -560,10 +567,7 @@ export async function renderQuranScreen(container, params = []) {
       </header>
 
       <!-- Phone reading-mode switch (desktop uses the toolbar switch) -->
-      <div class="phone-mode-switch mode-pill-toggle segmented-control" role="group" aria-label="${t("readingModeLabel", state.lang)}">
-        <button type="button" class="mode-pill-btn" data-mode="mushaf" aria-pressed="false">${t("readingModeMushaf", state.lang)}</button>
-        <button type="button" class="mode-pill-btn active" data-mode="wbw" aria-pressed="true">${t("readingModeWbw", state.lang)}</button>
-      </div>
+      ${modeSwitchHtml("wbw")}
 
       ${isMorphActive && !isTajweedActive ? `
       <!-- Toolbar Morphology Legend Banner (Under toolbar when colours are active) -->
@@ -898,6 +902,10 @@ export async function renderQuranScreen(container, params = []) {
     el.addEventListener("click", () => router.navigate("surahs"));
   });
 
+  container.querySelectorAll("[data-surah-picker]").forEach((el) => {
+    el.addEventListener("click", (e) => { if (!e.target.closest("button:not([data-surah-picker])")) openSurahPicker(); });
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSurahPicker(); } });
+  });
   // Mode Toggle
   container.querySelectorAll(".mode-pill-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1208,8 +1216,8 @@ function renderMushafView(container, surahData, sNum, aNum, totalAyahs, isUr) {
             </svg>
             <span class="btn-header-back-text">${isUr ? "فہرست" : "Surahs"}</span>
           </button>
-          <div class="header-surah-meta">
-            <span class="surah-name-gold" lang="ar" dir="rtl">${surahData.nameAr}</span>
+          <div class="header-surah-meta" data-surah-picker role="button" tabindex="0" aria-haspopup="dialog"><span class="sr-only">${t("chooseSurah", state.lang)}: </span>
+            <span class="surah-name-gold" lang="ar" dir="rtl">${surahData.nameAr} <span class="surah-chevron" aria-hidden="true">▾</span></span>
             <span class="surah-sub-info" dir="${isUr ? "rtl" : "ltr"}">
               <span>${isUr ? "سورت" : "Surah"} <bdi class="urdu-num">${isUr ? toUrduDigits(sNum) : sNum}</bdi></span>
               <span class="sub-dot" aria-hidden="true">·</span>
@@ -1235,6 +1243,8 @@ function renderMushafView(container, surahData, sNum, aNum, totalAyahs, isUr) {
           <div class="mode-pill-toggle mode-toggle segmented-control" role="group" aria-label="Reading Mode">
             <button type="button" class="mode-pill-btn mode-btn" data-mode="wbw">${t("readingModeWbw", state.lang)}</button>
             <button type="button" class="mode-pill-btn mode-btn active" data-mode="mushaf">${t("readingModeMushaf", state.lang)}</button>
+            <button type="button" class="mode-pill-btn mode-btn" data-mode="meaning">${t("modeShortMeaning", state.lang)}</button>
+            <button type="button" class="mode-pill-btn mode-btn" data-mode="page">${t("modeShortPage", state.lang)}</button>
           </div>
 
           <!-- Tajweed Toggle Button -->
@@ -1264,10 +1274,7 @@ function renderMushafView(container, surahData, sNum, aNum, totalAyahs, isUr) {
       </header>
 
       <!-- Phone reading-mode switch (desktop uses the toolbar switch) -->
-      <div class="phone-mode-switch mode-pill-toggle segmented-control" role="group" aria-label="${t("readingModeLabel", state.lang)}">
-        <button type="button" class="mode-pill-btn active" data-mode="mushaf" aria-pressed="true">${t("readingModeMushaf", state.lang)}</button>
-        <button type="button" class="mode-pill-btn" data-mode="wbw" aria-pressed="false">${t("readingModeWbw", state.lang)}</button>
-      </div>
+      ${modeSwitchHtml("mushaf")}
 
       ${isTajweedActive ? `
       <!-- Toolbar Tajweed Legend Banner -->
@@ -1291,11 +1298,12 @@ function renderMushafView(container, surahData, sNum, aNum, totalAyahs, isUr) {
       <main class="mushaf-reading-viewport">
         <div class="mushaf-column" id="mushaf-column">
           <!-- Surah Header Banner -->
-          <div class="mushaf-surah-banner">
+          <div class="mushaf-surah-banner" data-surah-picker role="button" tabindex="0" aria-haspopup="dialog"><span class="sr-only">${t("chooseSurah", state.lang)}: </span>
             <div class="mushaf-banner-inner">
               <h2 class="mushaf-banner-ar" lang="ar" dir="rtl">${surahData.nameAr}</h2>
               <div class="mushaf-banner-meta">
                 <span class="banner-en">${surahData.nameEn}</span>
+                <span class="banner-change">${t("changeSurah", state.lang)} ▾</span>
                 <span class="banner-bullet">·</span>
                 <span>${isUr ? `<span class="urdu-num">${toUrduDigits(totalAyahs)}</span> آیات` : `${totalAyahs} Ayahs`}</span>
               </div>
@@ -1364,6 +1372,10 @@ function renderMushafView(container, surahData, sNum, aNum, totalAyahs, isUr) {
   const scalerBox = container.querySelector("#font-scaler-box");
   if (scalerBox) UIComponents.renderFontScalerPills(scalerBox);
 
+  container.querySelectorAll("[data-surah-picker]").forEach((el) => {
+    el.addEventListener("click", (e) => { if (!e.target.closest("button:not([data-surah-picker])")) openSurahPicker(); });
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSurahPicker(); } });
+  });
   container.querySelector("[data-nav='surahs']").addEventListener("click", () => router.navigate("surahs"));
   container.querySelectorAll(".mode-pill-btn").forEach((btn) => {
     btn.addEventListener("click", () => {

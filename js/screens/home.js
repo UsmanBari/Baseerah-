@@ -249,7 +249,7 @@ export async function renderHomeScreen(container) {
           <div class="home-tiles-grid">
             <!-- 1. WIDE TOP TILE: Understand the Quran (Word by Word) with LIVE PREVIEW -->
             ${visibleSections.quran !== false ? `
-            <button type="button" class="home-v2-tile tile-wide-wbw" data-nav="quran/${lastRead ? `${lastRead.surah}/${lastRead.ayah}` : "1/1"}">
+            <button type="button" class="home-v2-tile tile-wide-wbw" data-nav="${state.isKiosk ? "surahs" : `quran/${lastRead ? `${lastRead.surah}/${lastRead.ayah}` : "1/1"}`}">
               <div class="tile-content">
                 <div class="tile-icon-badge gold-badge">
                   <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">

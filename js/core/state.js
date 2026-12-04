@@ -286,11 +286,12 @@ class AppState {
     this.applyKioskDefaults();
   }
 
-  /** Mosque kiosk: every visitor starts with Sir's word-part colours on (letters tinted). */
+  /** Mosque kiosk: every visitor starts in the Meaning view (word + meaning in the
+      same colour), with letter-part tints off, so colours always mean meaning. */
   applyKioskDefaults() {
     if (!IS_KIOSK_BUILD) return;
-    this.settings.showMorphology = true;
-    this.settings.morphologyStyle = "tint";
+    this.settings.showMorphology = false;
+    this.settings.readingMode = "meaning";
     Storage.saveSettings(this.settings);
   }
 
