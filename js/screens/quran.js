@@ -12,7 +12,7 @@ import { audioManager } from "../core/audio.js";
 import { OfflineAudio } from "../core/offline-audio.js";
 import { wakeLockManager } from "../core/wake-lock.js";
 import { renderArabicWordHtml, layoutUnderlineBars, getMorphology } from "../core/morphology.js";
-import { renderMeaningView, renderPageView, openSurahPicker, modeSwitchHtml } from "./quran-views.js";
+import { renderMeaningView, renderPageView, openSurahPicker, modeSwitchHtml, wordTap, reciteWordGlow, bindLongPressRecite, showRecitHintOnce } from "./quran-views.js";
 
 let selectedWordIndex = null;
 
@@ -1412,6 +1412,12 @@ function renderMushafView(container, surahData, sNum, aNum, totalAyahs, isUr) {
   });
 
   // Tap a word in mushaf mode -> its meaning; tap elsewhere on the ayah -> word-by-word view
+  // Long-press a word (phones) to hear it; double-tap is handled in the row click below.
+  bindLongPressRecite(container, ".mushaf-ar-text .mw", (el) => {
+    const block = el.closest(".mushaf-ayah-block");
+    return block ? [sNum, parseInt(block.getAttribute("data-ayah-num"), 10), parseInt(el.getAttribute("data-w"), 10)] : null;
+  });
+  showRecitHintOnce();
   container.querySelectorAll(".mushaf-ayah-arabic-row").forEach((row) => {
     row.addEventListener("click", (e) => {
       if (e.target.closest(".fn-ref-btn") || e.target.closest("button")) return;
@@ -1430,6 +1436,7 @@ function renderMushafView(container, surahData, sNum, aNum, totalAyahs, isUr) {
         const idx = parseInt(wordEl.getAttribute("data-w"), 10);
         if (audioManager.seekToWord(sNum, ayahNo, idx)) return;
         if (ayah && ayah.words && ayah.words[idx]) {
+          wordTap(wordEl, () => {
           row.querySelectorAll(".mw.is-picked").forEach((el) => el.classList.remove("is-picked"));
           wordEl.classList.add("is-picked");
           UIComponents.showWordSheet({
@@ -1441,6 +1448,7 @@ function renderMushafView(container, surahData, sNum, aNum, totalAyahs, isUr) {
             onClose: () => wordEl.classList.remove("is-picked"),
             onOpenWbw: () => { state.readingMode = "wbw"; router.navigate(`quran/${sNum}/${ayahNo}`); }
           });
+          }, () => reciteWordGlow(sNum, ayahNo, idx, wordEl));
           return;
         }
       }

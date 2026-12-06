@@ -18,6 +18,69 @@ import { renderArabicWordHtml, getMorphology } from "../core/morphology.js";
 const pad3 = (n) => String(n).padStart(3, "0");
 const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+/* ── Word taps: one tap = details, double-tap / long-press = hear the word ── */
+
+let _tapEl = null, _tapTimer = null;
+/** Call on every word click. Waits briefly to see if a second tap follows. */
+export function wordTap(el, single, double) {
+  if (audioManager.isPlayingAyah) { clearTimeout(_tapTimer); _tapTimer = null; _tapEl = null; single(); return; }
+  if (_tapEl === el && _tapTimer) { clearTimeout(_tapTimer); _tapTimer = null; _tapEl = null; double(); return; }
+  clearTimeout(_tapTimer);
+  _tapEl = el;
+  _tapTimer = setTimeout(() => { _tapTimer = null; _tapEl = null; single(); }, 260);
+}
+
+/** Recite one word and make it glow while it plays. */
+export function reciteWordGlow(sNum, ayahNum, idx, el) {
+  showRecitHintOnce(true);
+  const glow = (on) => { if (el && el.isConnected) el.classList.toggle("is-word-playing", on); };
+  return audioManager.reciteWord(sNum, ayahNum, idx, glow).then((r) => {
+    if (r && r.reason === "mosque_mute_active") UIComponents.showToast(state.lang === "ur" ? "آواز بند ہے — احترامِ مسجد موڈ" : "Audio is muted — Mosque Respect Mode");
+    else if (r && !r.played) UIComponents.showToast(t("wordAudioOffline", state.lang));
+    return r;
+  });
+}
+
+/** Long-press a word (phones) to hear it. resolve(el) → [surah, ayah, idx] or null. */
+export function bindLongPressRecite(root, selector, resolve) {
+  let timer = null, x0 = 0, y0 = 0;
+  root.addEventListener("pointerdown", (e) => {
+    const el = e.target.closest(selector);
+    if (!el || e.pointerType === "mouse") return;
+    x0 = e.clientX; y0 = e.clientY;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const args = resolve(el);
+      if (!args) return;
+      el.dataset.longPressed = "1";
+      clearTimeout(_tapTimer); _tapTimer = null; _tapEl = null;
+      if (navigator.vibrate) { try { navigator.vibrate(12); } catch (err) { /* ignore */ } }
+      reciteWordGlow(args[0], args[1], args[2], el);
+    }, 480);
+  }, { passive: true });
+  const cancel = () => clearTimeout(timer);
+  root.addEventListener("pointerup", cancel, { passive: true });
+  root.addEventListener("pointercancel", cancel, { passive: true });
+  root.addEventListener("pointermove", (e) => { if (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10) cancel(); }, { passive: true });
+  root.addEventListener("contextmenu", (e) => { if (e.target.closest(selector)) e.preventDefault(); });
+  // swallow the click that follows a long-press
+  root.addEventListener("click", (e) => {
+    const el = e.target.closest(selector);
+    if (el && el.dataset.longPressed) { delete el.dataset.longPressed; e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
+}
+
+/** First time in a reading view: a one-line tip. */
+export function showRecitHintOnce(used = false) {
+  try {
+    const k = "baseerah_tip_word_recite";
+    if (used) { localStorage.setItem(k, "1"); return; }
+    if (localStorage.getItem(k)) return;
+    localStorage.setItem(k, "1");
+    setTimeout(() => UIComponents.showToast(t("tipDoubleTapWord", state.lang)), 900);
+  } catch (e) { /* storage blocked */ }
+}
+
 /* ── Data loading ─────────────────────────────────────────────────────── */
 
 /** Load one surah (integrity-checked, with word parts/roots attached). */
@@ -223,10 +286,16 @@ export async function renderMeaningView(container, surahData, sNum, aNum) {
     const ayEl = wEl.closest(".mv-ayah");
     const ay = Number(ayEl.getAttribute("data-ayah"));
     const idx = Number(wEl.getAttribute("data-w"));
-    if (audioManager.seekToWord(sNum, ay, idx)) return;
     const word = (surahData.ayahs[ay - 1].words || [])[idx];
-    if (word) UIComponents.showWordSheet({ word, surahNum: sNum, ayahNum: ay, wordIndex: idx, surahName: surahData.nameEn });
+    wordTap(wEl,
+      () => { if (!audioManager.seekToWord(sNum, ay, idx) && word) UIComponents.showWordSheet({ word, surahNum: sNum, ayahNum: ay, wordIndex: idx, surahName: surahData.nameEn }); },
+      () => reciteWordGlow(sNum, ay, idx, wEl));
   });
+  bindLongPressRecite(container.querySelector(".mv-list"), ".mv-w", (el) => {
+    const ayEl = el.closest(".mv-ayah");
+    return ayEl ? [sNum, Number(ayEl.getAttribute("data-ayah")), Number(el.getAttribute("data-w"))] : null;
+  });
+  showRecitHintOnce();
   // Hover / focus a word → light up its meaning (and the reverse).
   const pair = (ayEl, idx, on) => ayEl.querySelectorAll(`[data-w="${idx}"]`).forEach((el) => el.classList.toggle("is-hot", on));
   ["mouseover", "mouseout", "focusin", "focusout"].forEach((ev) => container.querySelector(".mv-list").addEventListener(ev, (e) => {
@@ -282,17 +351,15 @@ const PAGE_COLOURS = ["off", "tajweed", "meaning", "parts"];
 function pageAyahHtml(sNum, a, colours) {
   const words = a.words || [];
   const joined = words.map((w) => w.ar).join(" ");
-  if (colours === "off" || !words.length || !String(a.arFull || "").startsWith(joined)) return esc(a.arFull);
+  if (!words.length || !String(a.arFull || "").startsWith(joined)) return esc(a.arFull);
   const tail = esc(a.arFull.slice(joined.length)); // numbered end-of-ayah glyph
-  let body;
-  if (colours === "tajweed") {
-    body = words.map((w) => w.arTajweed || esc(w.ar)).join(" ");
-  } else if (colours === "meaning") {
-    body = words.map((w, i) => `<span class="pv-mw c${i % 2}">${esc(w.ar)}</span>`).join(" ");
-  } else {
-    body = words.map((w, i) => renderArabicWordHtml(w.ar, getMorphology(`${sNum}:${a.number}:${i + 1}`, w), true, "tint")).join(" ");
-  }
-  return body + tail;
+  const inner = (w, i) => {
+    if (colours === "tajweed") return w.arTajweed || esc(w.ar);
+    if (colours === "meaning") return `<span class="pv-mw c${i % 2}">${esc(w.ar)}</span>`;
+    if (colours === "parts") return renderArabicWordHtml(w.ar, getMorphology(`${sNum}:${a.number}:${i + 1}`, w), true, "tint");
+    return esc(w.ar);
+  };
+  return words.map((w, i) => `<span class="pw" data-w="${i}">${inner(w, i)}</span>`).join(" ") + tail;
 }
 
 const toArabicDigits = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
@@ -323,7 +390,7 @@ export async function renderPageView(container, sNum, aNum) {
       <div class="pv-surah-head"><span lang="ar" dir="rtl">${esc(d.nameAr)}</span><small>${esc(d.nameEn)}</small></div>
       ${d.number !== 1 && d.number !== 9 ? `<p class="pv-bismillah" lang="ar" dir="rtl">${esc(window.BASEERAH_BISMILLAH || "")}</p>` : ""}` : "";
     const text = ayahs.map((a) => {
-      return `<span class="pv-ayah" data-s="${d.number}" data-a="${a.number}" tabindex="0" role="button">${pageAyahHtml(d.number, a, colours)}</span>`;
+      return `<span class="pv-ayah" data-s="${d.number}" data-a="${a.number}">${pageAyahHtml(d.number, a, colours)}</span>`;
     }).join(" ");
     return `${head}<p class="pv-text" lang="ar" dir="rtl">${text}</p>`;
   }).join("");
@@ -383,11 +450,26 @@ export async function renderPageView(container, sNum, aNum) {
     if (e.key === "ArrowRight") goPage(page - 1);
   };
   document.addEventListener("keydown", onKey);
-  // Tap an ayah → open it in Word by word / Meaning.
-  container.querySelector(".pv-frame").addEventListener("click", (e) => {
-    const el = e.target.closest(".pv-ayah");
+  // Tap a word → its meaning; double-tap / long-press → hear it.
+  const frame = container.querySelector(".pv-frame");
+  const wordArgs = (el) => {
+    const ay = el.closest(".pv-ayah");
+    return ay ? [Number(ay.getAttribute("data-s")), Number(ay.getAttribute("data-a")), Number(el.getAttribute("data-w"))] : null;
+  };
+  frame.addEventListener("click", async (e) => {
+    const el = e.target.closest(".pw");
     if (!el) return;
-    state.readingMode = "meaning";
-    router.navigate(`quran/${el.getAttribute("data-s")}/${el.getAttribute("data-a")}`);
+    const [s, a, i] = wordArgs(el);
+    wordTap(el,
+      async () => {
+        if (audioManager.seekToWord(s, a, i)) return;
+        const d = await loadSurahData(s);
+        const word = ((d.ayahs[a - 1] || {}).words || [])[i];
+        if (word) UIComponents.showWordSheet({ word, surahNum: s, ayahNum: a, wordIndex: i, surahName: d.nameEn,
+          onOpenWbw: () => { state.readingMode = "meaning"; router.navigate(`quran/${s}/${a}`); } });
+      },
+      () => reciteWordGlow(s, a, i, el));
   });
+  bindLongPressRecite(frame, ".pw", wordArgs);
+  showRecitHintOnce();
 }

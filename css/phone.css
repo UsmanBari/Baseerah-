@@ -2059,3 +2059,25 @@ body:has(.sky-card) .hero-next-prayer { display: revert !important; }
 .prayer-times-home-card .next-prayer-title strong { color: #0B4A3B !important; }
 [data-theme="dark"] .prayer-times-home-card .next-prayer-title strong { color: #E8C878 !important; }
 .home-main-panel > .prayer-times-home-card { margin-bottom: 0 !important; }
+
+/* Word being recited on its own (double-tap / long-press) */
+.pw, .mw, .mv-w { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.pw { border-radius: 6px; cursor: pointer; transition: background-color 120ms ease-out, box-shadow 120ms ease-out; }
+.pw:hover { background: rgba(201,162,39,.12); }
+.is-word-playing { background: color-mix(in srgb, var(--color-gold, #C9A227) 32%, transparent) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold, #C9A227) 32%, transparent) !important; border-radius: 6px; animation: word-pulse 900ms ease-out infinite alternate; }
+@keyframes word-pulse { from { box-shadow: 0 0 0 2px rgba(201,162,39,.25); } to { box-shadow: 0 0 0 6px rgba(201,162,39,.12); } }
+@media (prefers-reduced-motion: reduce) { .is-word-playing { animation: none; } }
+.word-sheet-ar-row { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.word-hear-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 14px; color: #fff; background: linear-gradient(145deg, #0F5C4A, #1F8A6C); box-shadow: 0 8px 16px -10px rgba(15,92,74,.9); }
+.word-hear-btn svg { width: 18px; height: 18px; }
+
+/* Reading screens: smooth arrival when switching views */
+.qv-screen, .screen-quran { animation: view-in 200ms cubic-bezier(.2,.8,.2,1); }
+@keyframes view-in { from { opacity: .0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .qv-screen, .screen-quran { animation: none; } }
+/* Meaning view: calmer cards and clearer ayah number */
+.mv-ayah { transition: box-shadow 160ms ease-out; }
+.mv-ayah:hover { box-shadow: 0 10px 26px -20px rgba(0,0,0,.35); }
+.mv-num { letter-spacing: .02em; }
+/* Page view: slightly larger tap targets between words */
+.pv-text .pw { padding: 0 .04em; }
