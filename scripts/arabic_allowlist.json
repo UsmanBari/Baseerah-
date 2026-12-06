@@ -2211,6 +2211,21 @@
     },
     "الفاتحہ": {
       "reason": "UI label in Urdu"
+    },
+    "مشورہ": {
+      "reason": "UI message in Urdu"
+    },
+    "سننے": {
+      "reason": "UI message in Urdu"
+    },
+    "دو": {
+      "reason": "UI message in Urdu"
+    },
+    "دبا": {
+      "reason": "UI message in Urdu"
+    },
+    "چاہیے،": {
+      "reason": "UI message in Urdu"
     }
   },
   "js/core/morphology.js": {
@@ -11573,6 +11588,24 @@
     },
     "٠١٢٣٤٥٦٧٨٩": {
       "reason": "Pause-mark regex range / Arabic digits / language label (not Quran text)"
+    },
+    "آواز": {
+      "reason": "UI message in Urdu"
+    },
+    "بند": {
+      "reason": "UI message in Urdu"
+    },
+    "ہے": {
+      "reason": "UI message in Urdu"
+    },
+    "احترامِ": {
+      "reason": "UI message in Urdu"
+    },
+    "مسجد": {
+      "reason": "UI message in Urdu"
+    },
+    "موڈ": {
+      "reason": "UI message in Urdu"
     }
   }
 }

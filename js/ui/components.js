@@ -516,7 +516,10 @@ export const UIComponents = {
           <span class="word-sheet-ref">${surahName ? surahName + " · " : ""}${surahNum}:${ayahNum} · ${t("wordN", state.lang).replace("{n}", wordIndex + 1)}</span>
           <button type="button" class="btn-close" aria-label="${t("close", state.lang)}">${Icons.close(18)}</button>
         </div>
-        <p class="word-sheet-ar" lang="ar" dir="rtl">${arDisplay}</p>
+        <div class="word-sheet-ar-row">
+          <p class="word-sheet-ar" lang="ar" dir="rtl">${arDisplay}</p>
+          ${Number.isInteger(wordIndex) && surahNum && ayahNum ? `<button type="button" class="word-hear-btn" id="word-hear-btn" aria-label="${t("hearWord", state.lang)}">${Icons.play(18)}<span>${t("hearWord", state.lang)}</span></button>` : ""}
+        </div>
         ${partsHtml}
         ${word.rt ? `<section class="word-root" id="word-root" aria-live="polite"><p class="word-root-loading">${t("rootLoading", state.lang)}</p></section>` : ""}
         <div class="word-sheet-meanings">
@@ -544,6 +547,14 @@ export const UIComponents = {
     if (wbwBtn) wbwBtn.addEventListener("click", () => { close(); onOpenWbw(); });
     document.body.appendChild(sheet);
     sheet.querySelector(".btn-close").focus({ preventScroll: true });
+    const hearBtn = sheet.querySelector("#word-hear-btn");
+    if (hearBtn) hearBtn.addEventListener("click", () => {
+      hearBtn.classList.add("is-word-playing");
+      audioManager.reciteWord(surahNum, ayahNum, wordIndex, (on) => hearBtn.classList.toggle("is-word-playing", on)).then((r) => {
+        hearBtn.classList.remove("is-word-playing");
+        if (r && !r.played && r.reason !== "mosque_mute_active") UIComponents.showToast(t("wordAudioOffline", state.lang));
+      });
+    });
     if (word.rt) {
       UIComponents.loadRoots().then((roots) => {
         const box = sheet.querySelector("#word-root");

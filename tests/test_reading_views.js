@@ -55,6 +55,18 @@ const root = path.join(__dirname, "..");
     await p.waitForSelector(".pv-colours-off");
     console.log("  PASS: Page view colours — Tajweed, Meaning, Word parts, Off");
 
+    // Double-tap a word → recite it (own player); single tap → word details
+    await p.evaluate(async () => { const m = await import("/js/core/audio.js"); window.__rec = [];
+      m.audioManager.reciteWord = (s, a, i, cb) => { window.__rec.push([s, a, i]); return Promise.resolve({ played: true }); }; });
+    await p.locator(".pw").nth(2).dblclick();
+    await p.waitForTimeout(500);
+    assert.strictEqual(await p.evaluate(() => window.__rec.length), 1, "double-tap recites the word");
+    assert.strictEqual(await p.locator(".bottom-sheet-overlay.active").count(), 0, "double-tap does not open the sheet");
+    await p.locator(".pw").nth(2).click();
+    await p.waitForSelector(".bottom-sheet-overlay.active #word-hear-btn");
+    await p.evaluate(() => document.querySelectorAll(".bottom-sheet-overlay").forEach((e) => e.remove()));
+    console.log("  PASS: double-tap recites a word, single tap opens it (with Hear button)");
+
     await p.locator(".qv-mode-switch [data-mode='mushaf']").click();
     await p.waitForSelector("[data-surah-picker]");
     console.log("  PASS: back to Mushaf, surah name opens picker");

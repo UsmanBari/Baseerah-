@@ -544,6 +544,81 @@ class AudioManager {
     }, m * 60000);
   }
 
+  /**
+   * Recite ONE word (double-tap / long-press). Uses its own audio player, so the
+   * normal ayah recitation is never touched or slowed down.
+   *  - online:  the clean single-word recording (quran.com word-by-word audio)
+   *  - offline: the word's exact slice of Sheikh Alafasy's saved ayah recording
+   * If an ayah recitation is playing, it jumps to that word instead.
+   * onState(true/false) lets the screen glow the word while it plays.
+   */
+  async reciteWord(surahNumber, ayahNumber, wordIndex, onState) {
+    if (this.isMuted()) return { played: false, reason: "mosque_mute_active" };
+    if (this.isPlayingAyah && this.seekToWord(surahNumber, ayahNumber, wordIndex)) return { played: true, seeked: true };
+    this.stopWordAudio();
+    const token = (this._wordToken = (this._wordToken || 0) + 1);
+    const done = () => { if (onState) onState(false); };
+    const sP = String(surahNumber).padStart(3, "0"), aP = String(ayahNumber).padStart(3, "0");
+    const alafasyUrl = `https://everyayah.com/data/Alafasy_128kbps/${sP}${aP}.mp3`;
+
+    const playSlice = async () => {
+      const [{ OfflineAudio }, segs] = await Promise.all([
+        import("./offline-audio.js"),
+        exactSegments(surahNumber, ayahNumber, alafasyUrl)
+      ]);
+      const seg = segs && segs.find((x) => x.index === wordIndex);
+      if (!seg) return false;
+      const blobUrl = await OfflineAudio.getCachedAudioBlobUrl(alafasyUrl);
+      const src = blobUrl || (navigator.onLine !== false ? alafasyUrl : null);
+      if (!src || token !== this._wordToken) return false;
+      const a = new Audio();
+      a.preload = "auto";
+      a.src = src;
+      this.currentWordAudio = a;
+      const from = Math.max(0, seg.start - 0.06), to = seg.end + 0.14; // small padding so it sounds natural
+      let started = false;
+      await new Promise((resolve) => {
+        const finish = () => { cancelAnimationFrame(raf); a.pause(); if (blobUrl) URL.revokeObjectURL(blobUrl); resolve(); };
+        let raf = 0;
+        const watch = () => { if (a.currentTime >= to || a.ended || a.paused && a.currentTime > from) return finish(); raf = requestAnimationFrame(watch); };
+        a.addEventListener("loadedmetadata", () => {
+          a.currentTime = from;
+          a.play().then(() => { started = true; if (onState) onState(true); raf = requestAnimationFrame(watch); }).catch(finish);
+        }, { once: true });
+        a.addEventListener("error", finish, { once: true });
+        this._stopWord = finish;
+      });
+      return started;
+    };
+
+    const playOnline = () => new Promise((resolve) => {
+      if (navigator.onLine === false) return resolve(false);
+      const a = new Audio(this.getWordAudioUrl(surahNumber, ayahNumber, wordIndex));
+      this.currentWordAudio = a;
+      let ok = false;
+      a.addEventListener("playing", () => { ok = true; if (onState) onState(true); }, { once: true });
+      a.addEventListener("ended", () => resolve(true), { once: true });
+      a.addEventListener("error", () => resolve(ok), { once: true });
+      this._stopWord = () => { a.pause(); resolve(true); };
+      a.play().catch(() => resolve(false));
+    });
+
+    try {
+      let ok = await playOnline();
+      if (!ok && token === this._wordToken) ok = await playSlice();
+      done();
+      return { played: ok };
+    } catch (e) {
+      done();
+      return { played: false };
+    }
+  }
+
+  stopWordAudio() {
+    if (this._stopWord) { const f = this._stopWord; this._stopWord = null; try { f(); } catch (e) { /* ignore */ } }
+    if (this.currentWordAudio) { try { this.currentWordAudio.pause(); } catch (e) { /* ignore */ } this.currentWordAudio = null; }
+  }
+
   /** During recitation, tapping a word of the playing ayah jumps the audio to it. */
   seekToWord(surah, ayah, index) {
     const a = this.currentAudio;
@@ -557,6 +632,7 @@ class AudioManager {
   }
 
   stopAudioOnly() {
+    this.stopWordAudio && this.stopWordAudio();
     if (this._gapTimer) { clearTimeout(this._gapTimer); this._gapTimer = null; }
     if (this._raf && typeof cancelAnimationFrame === "function") cancelAnimationFrame(this._raf);
     if (this.currentBlobUrl) {
