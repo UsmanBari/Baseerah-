@@ -978,6 +978,24 @@ export const UIComponents = {
 
             <div class="settings-sheet-section reminder-row">
               <div class="settings-section-row">
+                <span class="settings-section-title" style="margin-bottom: 0;">${t("hadithReminderLabel", state.lang)}</span>
+                <div class="mode-pill-toggle toggle-compact" role="group" aria-label="${t("hadithReminderLabel", state.lang)}">
+                  <button type="button" class="mode-pill-btn ${!state.hadithReminder.enabled ? 'active' : ''}" data-hadith-reminder="off">Off</button>
+                  <button type="button" class="mode-pill-btn ${state.hadithReminder.enabled ? 'active' : ''}" data-hadith-reminder="on">On</button>
+                </div>
+              </div>
+              <p class="settings-help-text">${t("hadithReminderHelp", state.lang)}</p>
+              <label class="reminder-time-line ${!state.hadithReminder.enabled ? 'is-off' : ''}" id="hadith-reminder-time-line">
+                <span>${t("reminderTimeLabel", state.lang)}</span>
+                <select id="hadith-reminder-time" class="sheet-select reminder-time-select" aria-label="${t("hadithReminderLabel", state.lang)}: ${t("reminderTimeLabel", state.lang)}">
+                  <option value="05:00" ${state.hadithReminder.time === "05:00" ? "selected" : ""}>5:00 AM</option><option value="06:00" ${state.hadithReminder.time === "06:00" ? "selected" : ""}>6:00 AM</option><option value="07:00" ${state.hadithReminder.time === "07:00" ? "selected" : ""}>7:00 AM</option><option value="08:00" ${state.hadithReminder.time === "08:00" ? "selected" : ""}>8:00 AM</option><option value="09:00" ${state.hadithReminder.time === "09:00" ? "selected" : ""}>9:00 AM</option><option value="12:00" ${state.hadithReminder.time === "12:00" ? "selected" : ""}>12:00 PM</option><option value="13:00" ${state.hadithReminder.time === "13:00" ? "selected" : ""}>1:00 PM</option><option value="15:00" ${state.hadithReminder.time === "15:00" ? "selected" : ""}>3:00 PM</option><option value="17:00" ${state.hadithReminder.time === "17:00" ? "selected" : ""}>5:00 PM</option><option value="18:00" ${state.hadithReminder.time === "18:00" ? "selected" : ""}>6:00 PM</option><option value="20:00" ${state.hadithReminder.time === "20:00" ? "selected" : ""}>8:00 PM</option><option value="21:00" ${state.hadithReminder.time === "21:00" ? "selected" : ""}>9:00 PM</option><option value="22:00" ${state.hadithReminder.time === "22:00" ? "selected" : ""}>10:00 PM</option>
+                </select>
+              </label>
+              <button type="button" class="btn-notif-test btn-quran-sample ${!state.hadithReminder.enabled ? 'is-off' : ''}" id="btn-hadith-sample">${Icons.bell(16)} <span>${t("hadithSampleBtn", state.lang)}</span></button>
+            </div>
+
+            <div class="settings-sheet-section reminder-row">
+              <div class="settings-section-row">
                 <span class="settings-section-title" style="margin-bottom: 0;">${t("jumuahReminderLabel", state.lang)}</span>
                 <div class="mode-pill-toggle toggle-compact" role="group" aria-label="${t("jumuahReminderLabel", state.lang)}">
                   <button type="button" class="mode-pill-btn ${!state.jumuahReminder.enabled ? 'active' : ''}" data-jumuah-reminder="off">Off</button>
@@ -1474,6 +1492,31 @@ export const UIComponents = {
       quranSample.disabled = true;
       const res = await NotificationManager.sendTestNotification("quran");
       quranSample.disabled = false;
+      if (res && res.success) UIComponents.showToast(t("quranSampleSent", state.lang));
+      else showPermissionProblem(res || {});
+    });
+    sheet.querySelectorAll("[data-hadith-reminder]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const on = btn.getAttribute("data-hadith-reminder") === "on";
+        if (on) {
+          const res = await NotificationManager.ensurePermission();
+          if (!res.success) { setReminderPills("data-hadith-reminder", false); showPermissionProblem(res); return; }
+        }
+        state.hadithReminder = { enabled: on };
+        setReminderPills("data-hadith-reminder", on);
+        ["#hadith-reminder-time-line", "#btn-hadith-sample"].forEach((sel) => {
+          const line = sheet.querySelector(sel);
+          if (line) line.classList.toggle("is-off", !on);
+        });
+      });
+    });
+    const hadithTimeSel = sheet.querySelector("#hadith-reminder-time");
+    if (hadithTimeSel) hadithTimeSel.addEventListener("change", () => { state.hadithReminder = { time: hadithTimeSel.value }; });
+    const hadithSample = sheet.querySelector("#btn-hadith-sample");
+    if (hadithSample) hadithSample.addEventListener("click", async () => {
+      hadithSample.disabled = true;
+      const res = await NotificationManager.sendTestNotification("hadith");
+      hadithSample.disabled = false;
       if (res && res.success) UIComponents.showToast(t("quranSampleSent", state.lang));
       else showPermissionProblem(res || {});
     });

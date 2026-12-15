@@ -159,7 +159,7 @@ function savedRecord(over = {}) {
   const rnd = dueNotifications(savedRecord({ prayersEnabled: false, jumuahReminder: { enabled: false }, quranReminder: { enabled: true, time: "07:00", order: "random" } }), at)[0];
   assert(/Quran time/.test(rnd.title) && /\d+:\d+\)$/.test(rnd.body) && rnd.setsLinearIndex === undefined);
   assert.strictEqual(dueNotifications(rec, new Date("2026-11-23T02:30:00Z")).length, 0, "not at 07:30");
-  const custom = savedRecord({ prayersEnabled: false, jumuahReminder: { enabled: false }, quranReminder: { enabled: true, time: "21:00" } });
+  const custom = savedRecord({ prayersEnabled: false, jumuahReminder: { enabled: false }, hadithReminder: { enabled: false }, quranReminder: { enabled: true, time: "21:00" } });
   assert.strictEqual(dueNotifications(custom, new Date("2026-11-23T16:00:00Z")).length, 1, "custom 9 PM works");
   const store = mockStore(); store.memory.set("sub_q", JSON.stringify(rec));
   const wp = mockWebpush();
@@ -167,6 +167,38 @@ function savedRecord(over = {}) {
   await processDispatch(new Date(at.getTime() + 2 * 60000), { store, webpush: wp });
   assert.strictEqual(wp.sent.length, 1, "Quran reminder sent once per day");
   console.log("  PASS 5: daily Quran reminder");
+}
+
+// 5b. Daily Hadith (default 21:00 Karachi = 16:00 UTC), text copied unchanged from the data
+{
+  const { hadithReminderFor } = await import("../netlify/functions/push-dispatch.mjs");
+  const HADITH_EN = (await import("../netlify/lib/hadith-en.mjs")).default;
+  const rec = savedRecord({ prayersEnabled: false, jumuahReminder: { enabled: false }, quranReminder: { enabled: false } });
+  const due = dueNotifications(rec, new Date("2026-11-23T16:00:00Z"));
+  assert.strictEqual(due.length, 1, "one Hadith reminder at 9 PM");
+  assert.strictEqual(due[0].tag, "hadith-2026-11-23");
+  const m = /^#?\/#hadith\/(bukhari|muslim)\/(\d+)\/(\d+)$/.exec(due[0].url);
+  assert(m, "opens the hadith: " + due[0].url);
+  const row = HADITH_EN.find((r) => r[0] === m[1] && r[1] === Number(m[3]));
+  assert(row && row[2] === Number(m[2]), "chapter matches the data");
+  assert(due[0].body.startsWith(`“${row[3]}”`), "body is the source text, unchanged");
+  assert(/\((Sahih al-Bukhari|Sahih Muslim) \d+\)$/.test(due[0].body));
+  // A different hadith on consecutive days, and no repeat within the list length.
+  const seen = new Set();
+  for (let d = 0; d < 200; d++) {
+    const tag = new Date(Date.UTC(2027, 0, 1) + d * 86400000).toISOString().slice(0, 10);
+    seen.add(hadithReminderFor(rec, tag).url);
+  }
+  assert.strictEqual(seen.size, 200, "no repeats over 200 days");
+  assert.strictEqual(dueNotifications({ ...rec, hadithReminder: { enabled: false, minuteOfDay: 1260 } }, new Date("2026-11-23T16:00:00Z")).length, 0, "can be switched off");
+  const at8 = dueNotifications({ ...rec, hadithReminder: { enabled: true, minuteOfDay: 8 * 60 } }, new Date("2026-11-23T03:00:00Z"));
+  assert.strictEqual(at8.length, 1, "custom time works");
+  const wp = mockWebpush();
+  const res = await handleTest(post("/t", { subscription: base.subscription, kind: "hadith" }), { webpush: wp });
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual(wp.sent[0].payload.title, "Hadith of the day");
+  assert(/^\/#hadith\//.test(wp.sent[0].payload.data.url));
+  console.log("  PASS 5b: daily Hadith reminder");
 }
 
 // 6. Jumu'ah: Friday 2026-11-27 09:00 Karachi = 04:00 UTC
@@ -235,8 +267,8 @@ function savedRecord(over = {}) {
 
 // 10. Fajr-ending alert is off by default, 20 min before sunrise when on
 {
-  const off = savedRecord({ prayersEnabled: false, quranReminder: { enabled: false }, jumuahReminder: { enabled: false } });
-  const on = savedRecord({ prayersEnabled: false, quranReminder: { enabled: false }, jumuahReminder: { enabled: false }, sunriseReminder: { enabled: true } });
+  const off = savedRecord({ prayersEnabled: false, quranReminder: { enabled: false }, jumuahReminder: { enabled: false }, hadithReminder: { enabled: false } });
+  const on = savedRecord({ prayersEnabled: false, quranReminder: { enabled: false }, jumuahReminder: { enabled: false }, hadithReminder: { enabled: false }, sunriseReminder: { enabled: true } });
   const day = new Date("2026-11-23T00:00:00+05:00");
   let hit = null, offHits = 0;
   for (let m = 0; m < 1440; m++) {

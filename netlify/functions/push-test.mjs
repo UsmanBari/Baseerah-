@@ -4,7 +4,7 @@
  * with this app's VAPID key, and is rate limited. */
 import * as webpush from "web-push";
 import { json, validateSubscriptionObject, endpointHash, isRateLimited, getSubscriptionStore } from "../lib/push-common.mjs";
-import { quranReminderFor } from "./push-dispatch.mjs";
+import { quranReminderFor, hadithReminderFor } from "./push-dispatch.mjs";
 
 export async function handleTest(req, options = {}) {
   if (req.method !== "POST") return json(405, { error: "Method Not Allowed" });
@@ -39,6 +39,10 @@ export async function handleTest(req, options = {}) {
       } catch (_) { record = null; }
       const q = quranReminderFor(record || { quranReminder: body.quranReminder || {} }, new Date().toISOString().slice(0, 10));
       payload = { title: q.title, body: q.body, tag: "baseerah-quran-sample", actions: q.actions, data: { url: q.url } };
+    }
+    if (body.kind === "hadith") {
+      const h = hadithReminderFor({ endpointHash: endpointHash(sub.endpoint) }, new Date().toISOString().slice(0, 10));
+      payload = { title: h.title, body: h.body, tag: "baseerah-hadith-sample", actions: h.actions, data: { url: h.url } };
     }
     await wp.sendNotification(
       { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } },

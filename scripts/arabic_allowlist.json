@@ -2226,6 +2226,129 @@
     },
     "چاہیے،": {
       "reason": "UI message in Urdu"
+    },
+    "حدیث": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "بخاری": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "مسلم،": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "کتابیں،": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "عربی": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "ترجمہ۔": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "کتب": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "کتاب": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "نیچے": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "سکا۔": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "لکھیں": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "پوری": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "نتائج": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "ملی۔": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "کم": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "آزمائیں۔": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "ہٹا": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "روز": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "مسلم": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "حدیث۔": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "چلائیں": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "روکیں": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "سنائیں": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "پبلک": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "ڈومین": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "محسن": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "خان": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "عبدالحمید": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "صدیقی": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "ہینڈز": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "فری": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "لاک": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "چلتا": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "رہتا": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "شمشاد": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "علی": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "خان۔": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "ابراہیم": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "واک": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "سے۔": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "اپنا": {
+      "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
     }
   },
   "js/core/morphology.js": {

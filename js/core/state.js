@@ -174,6 +174,17 @@ class AppState {
     this.notify();
   }
 
+  get hadithReminder() {
+    const h = this.settings.hadithReminder || {};
+    return { enabled: h.enabled !== false, time: typeof h.time === "string" ? h.time : "21:00" };
+  }
+
+  set hadithReminder(val) {
+    this.settings.hadithReminder = { ...this.hadithReminder, ...(val || {}) };
+    Storage.saveSettings(this.settings);
+    this.notify();
+  }
+
   get sunriseReminder() {
     const r = this.settings.sunriseReminder || {};
     return { enabled: r.enabled === true };

@@ -85,6 +85,7 @@ export function validateSubscriptionPayload(body) {
 
   const qr = body.quranReminder && typeof body.quranReminder === "object" ? body.quranReminder : {};
   const jm = body.jumuahReminder && typeof body.jumuahReminder === "object" ? body.jumuahReminder : {};
+  const hr = body.hadithReminder && typeof body.hadithReminder === "object" ? body.hadithReminder : {};
 
   return {
     valid: true,
@@ -114,6 +115,10 @@ export function validateSubscriptionPayload(body) {
       },
       jumuahReminder: {
         enabled: jm.enabled !== false
+      },
+      hadithReminder: {
+        enabled: hr.enabled !== false,
+        minuteOfDay: parseTimeOfDay(hr.time, 21 * 60)
       },
       sunriseReminder: {
         enabled: !!(body.sunriseReminder && body.sunriseReminder.enabled === true)

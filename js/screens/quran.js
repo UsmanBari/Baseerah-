@@ -530,6 +530,7 @@ export async function renderQuranScreen(container, params = []) {
             </button>
             <button type="button" class="btn-audio-speed" id="btn-audio-speed" aria-label="${t("speedLabel", state.lang)} 1×">1×</button>
             <button type="button" class="btn-audio-repeat" id="btn-audio-repeat" aria-label="Repeat Ayah">${Icons.repeat(18)}</button>
+            ${!state.isKiosk ? `<button type="button" class="btn-audio-listen" data-listen="${sNum}" aria-label="${t("listenTitle", state.lang)}" title="${t("listenTitle", state.lang)}">${Icons.headphones(18)}</button>` : ""}
           </div>
 
           <!-- Reading Mode Switch (WBW / Mushaf) -->
@@ -557,6 +558,7 @@ export async function renderQuranScreen(container, params = []) {
 
         <!-- Mobile Header Actions (Play + Overflow Settings) -->
         <div class="mobile-header-actions">
+          ${!state.isKiosk ? `<button type="button" class="btn-mobile-listen" data-listen="${sNum}" aria-label="${t("listenTitle", state.lang)}">${Icons.headphones(20)}</button>` : ""}
           <button type="button" class="btn-mobile-audio-play" id="btn-mobile-audio-play" aria-label="${t("playAyah", state.lang)}">${Icons.play(20)}</button>
           <button type="button" class="btn-quran-overflow" id="btn-quran-overflow" aria-label="${t("displaySettings", state.lang)}">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -1237,6 +1239,7 @@ function renderMushafView(container, surahData, sNum, aNum, totalAyahs, isUr) {
             </button>
             <button type="button" class="btn-audio-speed" id="btn-audio-speed" aria-label="${t("speedLabel", state.lang)} 1×">1×</button>
             <button type="button" class="btn-audio-repeat" id="btn-audio-repeat" aria-label="Repeat Ayah">${Icons.repeat(18)}</button>
+            ${!state.isKiosk ? `<button type="button" class="btn-audio-listen" data-listen="${sNum}" aria-label="${t("listenTitle", state.lang)}" title="${t("listenTitle", state.lang)}">${Icons.headphones(18)}</button>` : ""}
           </div>
 
           <!-- Reading Mode Switch (WBW / Mushaf) -->
@@ -1264,6 +1267,7 @@ function renderMushafView(container, surahData, sNum, aNum, totalAyahs, isUr) {
 
         <!-- Mobile Header Actions (Play + Overflow Settings) -->
         <div class="mobile-header-actions">
+          ${!state.isKiosk ? `<button type="button" class="btn-mobile-listen" data-listen="${sNum}" aria-label="${t("listenTitle", state.lang)}">${Icons.headphones(20)}</button>` : ""}
           <button type="button" class="btn-mobile-audio-play" id="btn-mobile-audio-play" aria-label="${t("playAyah", state.lang)}">${Icons.play(20)}</button>
           <button type="button" class="btn-quran-overflow" id="btn-quran-overflow" aria-label="${t("displaySettings", state.lang)}">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">

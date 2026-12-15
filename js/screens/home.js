@@ -244,6 +244,8 @@ export async function renderHomeScreen(container) {
             <button type="button" class="home-tool" data-nav="plan">${Icons.calendar(22)}<span>${t("toolPlan", state.lang)}</span></button>
             <button type="button" class="home-tool" data-nav="qibla">${Icons.compass(22)}<span>${t("toolQibla", state.lang)}</span></button>
             <button type="button" class="home-tool" data-nav="tasbeeh">${Icons.beads(22)}<span>${t("toolTasbeeh", state.lang)}</span></button>
+            <button type="button" class="home-tool" data-nav="hadith">${Icons.scroll(22)}<span>${t("toolHadith", state.lang)}</span></button>
+            <button type="button" class="home-tool" data-nav="listen">${Icons.headphones(22)}<span>${t("toolListen", state.lang)}</span></button>
           </nav>` : ""}
 
           <div class="home-tiles-grid">

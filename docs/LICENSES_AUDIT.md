@@ -80,3 +80,14 @@
 - **Data:** page and juz of every ayah (standard 604-page Madani numbering), from `info.json` in fawazahmed0/quran-api
 - **License:** The Unlicense (public domain), https://github.com/fawazahmed0/quran-api. Derived from Tanzil metadata.
 - **Modified:** reduced to page starts + juz per page in `data/pages.json` by `scripts/build_pages.py`.
+
+## Hadith (Sahih al-Bukhari, Sahih Muslim)
+- **Data:** Arabic (with tashkeel), Urdu and English text of Sahih al-Bukhari and Sahih Muslim, editions `ara-*`, `urd-*`, `eng-*` from fawazahmed0/hadith-api (branch `1`), downloaded 2026-12-15
+- **License (dataset):** The Unlicense (public domain), https://github.com/fawazahmed0/hadith-api
+- **Translators:** English — Muhsin Khan (Bukhari), Abdul Hamid Siddiqui (Muslim). Urdu translator not named in the dataset. These translations are widely redistributed (e.g. sunnah.com); the translators' own commercial terms are **UNCONFIRMED**.
+- **Modified:** text unchanged; split per chapter into `data/hadith/<book>/<chapter>.json`, short English hadith (≤230 characters) listed for the daily notification in `netlify/lib/hadith-en.mjs`, by `scripts/build_hadith.py`. 570 Bukhari hadith have no Urdu text in the source; the app says so instead of filling it in.
+
+## Translation audio (Listen mode)
+- **Urdu:** Shamshad Ali Khan, `everyayah.com/data/translations/urdu_shamshad_ali_khan_46kbps/`
+- **English:** Sahih International, read by Ibrahim Walk, `everyayah.com/data/English/Sahih_Intnl_Ibrahim_Walk_192kbps/`
+- **License:** UNKNOWN — same status as the other EveryAyah recitations above (streamed, not bundled).

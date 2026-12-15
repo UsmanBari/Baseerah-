@@ -61,6 +61,10 @@ export function renderAboutScreen(container) {
             <p>Word roots and lemmas from Tarteel's Quranic Universal Library (<a href="https://qul.tarteel.ai" target="_blank" rel="noopener">qul.tarteel.ai</a>).</p>
             <h4>Word timings for recitation highlight</h4>
             <p>quran-align by Collin Fair (Alafasy, release 2016-11-24), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Re-indexed to this app's words. <a href="https://github.com/cpfair/quran-align" target="_blank" rel="noopener">Source</a>.</p>
+            <h4>Hadith: Sahih al-Bukhari and Sahih Muslim</h4>
+            <p>Arabic, Urdu and English text from <a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener">fawazahmed0/hadith-api</a> (public domain), shown unchanged. English translation: Muhsin Khan (Bukhari) and Abdul Hamid Siddiqui (Muslim).</p>
+            <h4>Listen mode translation audio</h4>
+            <p>Urdu: Shamshad Ali Khan. English: Sahih International, read by Ibrahim Walk. Streamed from <a href="https://everyayah.com" target="_blank" rel="noopener">everyayah.com</a>.</p>
           </div>
         </div>
 

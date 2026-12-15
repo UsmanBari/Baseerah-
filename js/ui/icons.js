@@ -42,5 +42,9 @@ export const Icons = {
   calendar: (s = 20) => svg(`<rect ${stroke} x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path ${stroke} d="M3.5 10h17M8 3v4M16 3v4"/><path ${stroke} d="M8.5 15l2 2 4-4"/>`, s),
   flame: (s = 16) => svg(`<path ${stroke} d="M12 21c-3.9 0-7-2.8-7-6.6 0-3.1 2.1-5.1 3.6-6.9.4 1.9 1.4 3 2.6 3.6-.2-3.4 1.4-6.4 4-8.1-.3 2.9 1.2 4.6 2.6 6.3 1.1 1.4 2.2 2.9 2.2 5.1 0 3.8-3.1 6.6-8 6.6z"/>`, s),
   moon: (s = 20) => svg(`<path ${stroke} d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>`, s),
+  headphones: (s = 20) => svg(`<path ${stroke} d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect ${stroke} x="3" y="14" width="4.5" height="7" rx="1.6"/><rect ${stroke} x="16.5" y="14" width="4.5" height="7" rx="1.6"/>`, s),
+  scroll: (s = 20) => svg(`<path ${stroke} d="M7 3.5h11a2.5 2.5 0 0 1 2.5 2.5v1.5H17"/><path ${stroke} d="M17 7.5V18a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18v-1.5H14v1.5a2.5 2.5 0 0 0 2.5 2.5"/><path ${stroke} d="M7 3.5A2.5 2.5 0 0 0 4.5 6v10.5M8.5 8.5h5M8.5 12h5"/>`, s),
+  skipBack: (s = 22) => svg(`<path d="M18 6.2v11.6a.9.9 0 0 1-1.38.76L8.2 13.2v4.3a.9.9 0 0 1-1.8 0v-11a.9.9 0 0 1 1.8 0v4.3l8.42-5.36A.9.9 0 0 1 18 6.2z" fill="currentColor"/>`, s),
+  skipFwd: (s = 22) => svg(`<path d="M6 6.2v11.6a.9.9 0 0 0 1.38.76l8.42-5.36v4.3a.9.9 0 0 0 1.8 0v-11a.9.9 0 0 0-1.8 0v4.3L7.38 5.44A.9.9 0 0 0 6 6.2z" fill="currentColor"/>`, s),
   bell: (s = 18) => svg(`<path ${stroke} d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/>`, s)
 };

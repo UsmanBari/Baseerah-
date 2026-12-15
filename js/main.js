@@ -14,6 +14,8 @@ import { renderLearnScreen } from "./screens/learn.js";
 import { renderPlanScreen } from "./screens/plan.js";
 import { renderQiblaScreen } from "./screens/qibla.js";
 import { renderTasbeehScreen } from "./screens/tasbeeh.js";
+import { renderHadithScreen } from "./screens/hadith.js";
+import { renderListenScreen } from "./screens/listen.js";
 import { renderAdminScreen } from "./screens/admin.js";
 import { renderAttractScreen } from "./screens/attract.js";
 import { renderNotFoundScreen } from "./screens/notfound.js";
@@ -89,6 +91,8 @@ router.register("learn", phoneOnly(renderLearnScreen));
 router.register("plan", phoneOnly(renderPlanScreen));
 router.register("qibla", phoneOnly(renderQiblaScreen));
 router.register("tasbeeh", phoneOnly(renderTasbeehScreen));
+router.register("hadith", phoneOnly(renderHadithScreen));
+router.register("listen", phoneOnly(renderListenScreen));
 // Opened by the daily "Quran time" notification: jump to where the person left off.
 router.register("continue", () => {
   let target = "quran/1/1";
@@ -98,6 +102,18 @@ router.register("continue", () => {
   } catch (e) { /* first time: start at Al-Fatihah */ }
   history.replaceState(null, "", `#${target}`);
   router.resolveRoute();
+});
+// Headphones button in the Quran reader: listen mode from the ayah being read.
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest && e.target.closest("[data-listen]");
+  if (!btn || state.isKiosk) return;
+  const s = parseInt(btn.getAttribute("data-listen"), 10) || 1;
+  let a = 1;
+  try {
+    const lr = Storage.getLastRead();
+    if (lr && lr.surah === s && lr.ayah) a = lr.ayah;
+  } catch (_) { /* start of surah */ }
+  router.navigate(`listen/${s}/${a}`);
 });
 router.register("admin", renderAdminScreen);
 router.register("attract", renderAttractScreen);

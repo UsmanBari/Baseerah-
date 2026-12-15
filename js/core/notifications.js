@@ -140,14 +140,14 @@ class NotificationEngine {
   }
 
   wantsAnyPush() {
-    return !!(state.prayerNotifications || state.quranReminder.enabled || state.jumuahReminder.enabled || state.sunriseReminder.enabled);
+    return !!(state.prayerNotifications || state.quranReminder.enabled || state.hadithReminder.enabled || state.jumuahReminder.enabled || state.sunriseReminder.enabled);
   }
 
   pushSignature() {
     const st = state.settings;
     return JSON.stringify([
       state.prayerNotifications, state.notificationPrayers, state.notificationOffset,
-      state.quranReminder, state.jumuahReminder, state.sunriseReminder,
+      state.quranReminder, state.hadithReminder, state.jumuahReminder, state.sunriseReminder,
       st.prayerLat, st.prayerLng, st.prayerMethod, st.prayerMadhab
     ]);
   }
@@ -451,6 +451,7 @@ class NotificationEngine {
         enabledPrayers: state.notificationPrayers || { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
         offsetMinutes: state.notificationOffset || 0,
         quranReminder: { enabled: !!qr.enabled, time: qr.time, order: qr.order },
+        hadithReminder: { enabled: !!state.hadithReminder.enabled, time: state.hadithReminder.time },
         jumuahReminder: { enabled: !!jm.enabled },
         sunriseReminder: { enabled: !!state.sunriseReminder.enabled }
       };
