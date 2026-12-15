@@ -94,15 +94,13 @@ async function run() {
   console.log('  PASS: Offline response received with status 200.');
 
   console.log('Step 5: Verifying home screen DOM elements rendered offline...');
-  await offlinePage.waitForSelector('#brand-logo', { timeout: 3000 });
-  await offlinePage.waitForSelector('.screen-home', { timeout: 3000 });
-  const brandText = await offlinePage.$eval('.brand-name', el => el.textContent.trim());
-  assert.strictEqual(brandText, 'Baseerah', 'Brand name must be Baseerah');
-
-  const cardsCount = await offlinePage.$$eval('.home-card', cards => cards.length);
+  // The app itself (not just the HTML) must start offline: the real home screen is drawn by JS.
+  await offlinePage.waitForSelector('.screen-home-v2', { timeout: 8000 });
+  const cardsCount = await offlinePage.$$eval('.screen-home-v2 [data-nav="namaz"], .screen-home-v2 .quran-hero', (els) => els.length);
   assert.ok(cardsCount >= 2, 'Home cards must be rendered while offline');
+  assert.strictEqual(await offlinePage.$$eval('.boot-splash', (els) => els.length), 0, 'Splash is replaced by the app');
 
-  console.log('  PASS: Brand logo and home screen cards rendered offline successfully.');
+  console.log('  PASS: App starts offline: home screen drawn, splash gone.');
 
   await browser.close();
   server.close();
