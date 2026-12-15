@@ -1,5 +1,5 @@
 /* Baseerah — Offline Service Worker (Kiosk PWA) */
-const CACHE_NAME = "baseerah-v1.0.0-ad4af84";
+const CACHE_NAME = "baseerah-v1.0.0-c37d354";
 
 // Caches that must survive app updates: the full-Quran download, surahs a
 // person has opened, and downloaded recitation audio.
@@ -78,7 +78,13 @@ const PRECACHE_ASSETS = [
   "./js/ui/icons.js",
   "./js/ui/share.js",
   "./js/vendor/qrcode.esm.js",
-  "./js/ui/components.js"
+  "./js/ui/components.js",
+  "./js/core/wake-lock.js",
+  "./js/core/hadith.js",
+  "./js/core/listen.js",
+  "./js/screens/hadith.js",
+  "./js/screens/listen.js",
+  "./js/screens/notfound.js"
 ];
 
 self.addEventListener("install", (event) => {
@@ -183,26 +189,51 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 2. Network-first for index.html, *.js, *.css, manifest.json and everything else
+  // 2. App shell (this deploy's HTML, JS, CSS, icons): cache-first, so the app
+  //    opens instantly instead of waiting on the network for ~70 files. The
+  //    cache is named after the deploy, so a new deploy installs a fresh copy
+  //    and the page reloads into it (see controllerchange in main.js).
+  const sameOrigin = url.origin === self.location.origin;
+  const isShell = sameOrigin && !pathname.startsWith("/.netlify/") && (
+    event.request.mode === "navigate" ||
+    /\.(?:js|css|html|json|svg|png|webmanifest)$/.test(pathname)
+  );
+  if (isShell) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(CACHE_NAME);
+        let cached = await cache.match(event.request, { ignoreSearch: true });
+        if (!cached && event.request.mode === "navigate") {
+          cached = (await cache.match("./index.html")) || (await cache.match("./"));
+        }
+        if (cached) return cached;
+        try {
+          const networkResponse = await fetch(event.request);
+          if (networkResponse && networkResponse.status === 200 && event.request.mode !== "navigate") {
+            cache.put(event.request, networkResponse.clone());
+          }
+          return networkResponse;
+        } catch (err) {
+          if (event.request.mode === "navigate") {
+            const indexFallback = (await cache.match("./index.html")) || (await cache.match("./"));
+            if (indexFallback) return indexFallback;
+          }
+          throw err;
+        }
+      })()
+    );
+    return;
+  }
+
+  // 3. Everything else (other sites, Netlify functions): network, cache as fallback
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
       try {
-        const networkResponse = await fetch(event.request);
-        if (networkResponse && networkResponse.status === 200) {
-          cache.put(event.request, networkResponse.clone());
-        }
-        return networkResponse;
+        return await fetch(event.request);
       } catch (err) {
-        // Offline: fall back to cache
         const cached = await cache.match(event.request);
         if (cached) return cached;
-
-        // If navigation request fails offline, serve index.html
-        if (event.request.mode === "navigate") {
-          const indexFallback = (await cache.match("./index.html")) || (await cache.match("./")) || (await cache.match("/"));
-          if (indexFallback) return indexFallback;
-        }
         throw err;
       }
     })()

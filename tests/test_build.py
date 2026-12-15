@@ -139,7 +139,10 @@ class TestBaseerahQuranBuild(unittest.TestCase):
             html = f.read()
         # Ensure Bismillah text is NOT hard-coded in index.html
         self.assertNotIn("بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِیْمِ", html)
-        self.assertIn('id="home-bismillah"', html)
+        # The page holds only a splash; every screen (and any Quran text) is drawn
+        # by the app from data/surahs, so no Arabic-script Quran text may appear here.
+        body = html.split("<body", 1)[1]
+        self.assertIsNone(re.search(r"[\u064B-\u0652]", body), "no vowelled Arabic in index.html")
 
     def test_font_reference(self):
         with open(os.path.join(BASE_DIR, "css", "styles.css"), "r", encoding="utf-8") as f:
