@@ -1,5 +1,5 @@
 /* Baseerah — Offline Service Worker (Kiosk PWA) */
-const CACHE_NAME = "baseerah-v1.0.0-df868cb";
+const CACHE_NAME = "baseerah-v1.0.0-ad4af84";
 
 // Caches that must survive app updates: the full-Quran download, surahs a
 // person has opened, and downloaded recitation audio.
@@ -150,7 +150,7 @@ self.addEventListener("fetch", (event) => {
 
   // 1. Cache-first ONLY for fonts, data/surahs/*.js, and runtime-cached search/extended data
   const isFont = pathname.includes("/fonts/");
-  const isSurah = pathname.includes("/data/surahs/") || pathname.includes("/data/timings/") || pathname.includes("/data/morph/") || pathname.includes("/data/roots.json") || pathname.includes("/data/pages.json");
+  const isSurah = pathname.includes("/data/surahs/") || pathname.includes("/data/timings/") || pathname.includes("/data/morph/") || pathname.includes("/data/roots.json") || pathname.includes("/data/pages.json") || pathname.includes("/data/hadith/");
   const isLazyData = pathname.includes("/data/search_index.js") || pathname.includes("/data/metadata_extended.js");
 
   if (isFont || isSurah || isLazyData) {

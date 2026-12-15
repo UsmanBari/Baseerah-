@@ -3,6 +3,7 @@
  * For each saved phone it sends, at most once per day each:
  *   - the five prayer reminders (at the time or 5/10/15 min before)
  *   - the daily "Quran time" reminder (default 07:00, opens where they left off)
+ *   - the daily Hadith (Sahih al-Bukhari / Sahih Muslim, default 21:00)
  *   - the Friday Surah Al-Kahf reminder (09:00 on Fridays, opens Surah 18)
  *   - optional "Fajr ends soon" alert 20 minutes before sunrise
  *   - the "In 1 hour" follow-up when someone snoozes the Quran reminder
@@ -12,6 +13,7 @@ import { Coordinates, CalculationMethod, PrayerTimes, Madhab } from "adhan";
 import { getSubscriptionStore } from "../lib/push-common.mjs";
 import DAILY_AYAHS from "../lib/daily-ayahs.mjs";
 import QURAN_EN, { SURAH_NAMES_EN } from "../lib/quran-en.mjs";
+import HADITH_EN from "../lib/hadith-en.mjs";
 
 export const config = { schedule: "*/5 * * * *" };
 
@@ -138,6 +140,25 @@ export function quranReminderFor(sub, dateTag) {
   };
 }
 
+const HADITH_BOOK_NAMES = { bukhari: "Sahih al-Bukhari", muslim: "Sahih Muslim" };
+const HADITH_STEP = 97; // prime, so each phone walks through every hadith before any repeats
+
+/** The daily Hadith for one phone: a different short hadith each day, text unchanged. */
+export function hadithReminderFor(sub, dateTag) {
+  const n = HADITH_EN.length;
+  const [y, m, d] = dateTag.split("-").map((x) => parseInt(x, 10));
+  const day = Math.floor(Date.UTC(y, (m || 1) - 1, d || 1) / 86400000);
+  let seed = 0;
+  for (const ch of String(sub.endpointHash || "")) seed = (seed * 31 + ch.charCodeAt(0)) % n;
+  const [book, num, chapter, text] = HADITH_EN[(((seed + day * HADITH_STEP) % n) + n) % n];
+  return {
+    title: "Hadith of the day",
+    body: `“${text}” (${HADITH_BOOK_NAMES[book]} ${num})`,
+    url: `/#hadith/${book}/${chapter}/${num}`,
+    actions: [{ action: "read", title: "Read" }]
+  };
+}
+
 function truncate(text, max = 140) {
   if (!text || text.length <= max) return text;
   return text.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";
@@ -207,6 +228,15 @@ export function dueNotifications(sub, now) {
       });
     } else {
       due.push({ clearsSnooze: true, expired: true });
+    }
+  }
+
+  // 2c. Daily Hadith
+  const hr = sub.hadithReminder || { enabled: true, minuteOfDay: 21 * 60 };
+  if (hr.enabled !== false) {
+    const target = typeof hr.minuteOfDay === "number" ? hr.minuteOfDay : 21 * 60;
+    if (minuteDistance(local.minuteOfDay, target) * 60000 <= WINDOW_MS) {
+      due.push({ tag: `hadith-${local.dateTag}`, ...hadithReminderFor(sub, local.dateTag) });
     }
   }
 
