@@ -123,6 +123,24 @@ const chapter = (b, c) => JSON.parse(fs.readFileSync(path.join(root, "data", "ha
     await p.waitForFunction(() => location.hash.startsWith("#listen/36/"));
     console.log("  PASS: reader headphones button");
 
+    // Go to Ayah number pad: real buttons, same-surah scroll and jump to another surah
+    await p.evaluate(() => { location.hash = "#quran/2/1"; });
+    await p.waitForSelector("#btn-goto-keypad");
+    await p.locator("#btn-goto-keypad:visible").first().click();
+    const keyBox = await p.locator(".key-btn[data-key='5']").boundingBox();
+    assert(keyBox && keyBox.height >= 44 && keyBox.width >= 60, "number keys are big enough to tap");
+    for (const k of ["2", "5", "5"]) await p.locator(`.key-btn[data-key='${k}']`).click();
+    await p.locator(".btn-jump").click();
+    await p.waitForFunction(() => location.hash === "#quran/2/255");
+    await p.locator("#btn-goto-keypad:visible").first().click();
+    await p.locator(".keypad-field[data-field='surah']").click();
+    for (const k of ["3", "6"]) await p.locator(`.key-btn[data-key='${k}']`).click();
+    await p.locator(".keypad-field[data-field='ayah']").click();
+    for (const k of ["5", "8"]) await p.locator(`.key-btn[data-key='${k}']`).click();
+    await p.locator(".btn-jump").click();
+    await p.waitForFunction(() => location.hash === "#quran/36/58");
+    console.log("  PASS: Go to Ayah (same surah and another surah)");
+
     // Kiosk: Hadith and Listen are phone-only
     const kctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const k = await kctx.newPage();

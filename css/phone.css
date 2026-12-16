@@ -2246,3 +2246,42 @@ body.kiosk-locked .home-tool[data-nav="hadith"], body.kiosk-locked .home-tool[da
 .ls-stage { min-height: 240px; }
 [data-theme="dark"] .hd-show-btn:not([aria-pressed="true"]), [data-theme="dark"] .hd-act, [data-theme="dark"] .ls-seg button:not([aria-pressed="true"]) { color: var(--color-ink) !important; border-color: #3A4A44 !important; }
 [data-theme="dark"] .hd-ch-head { background: linear-gradient(150deg, #0F4A3B, #17614D); }
+
+/* ---------- Go to Ayah: number pad dialog ---------- */
+.modal-overlay .modal-card:has(.touch-keypad) {
+  padding: 18px 18px 16px !important; width: min(92vw, 400px) !important; max-height: 92dvh; overflow-y: auto; box-sizing: border-box;
+  border-radius: 24px !important; display: flex; flex-direction: column; gap: 12px;
+}
+.modal-card:has(.touch-keypad) .modal-header { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px; margin: 0 !important; }
+.modal-card:has(.touch-keypad) .modal-header h3 { margin: 0 !important; font-size: 19px; }
+.modal-card:has(.touch-keypad) .btn-close { width: 40px; height: 40px; flex-shrink: 0; }
+.modal-card:has(.touch-keypad) .keypad-surah-preview-box { margin: 0 !important; }
+.keypad-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.keypad-field {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; text-align: center;
+  padding: 10px 8px; min-height: 76px; border-radius: 16px; box-sizing: border-box;
+  border: 2px solid var(--color-parchment-border, #d9dfdc); background: var(--color-parchment, #f7f4ec);
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.keypad-field.active { border-color: var(--color-primary, #0B4A3A); background: var(--color-primary-tint, #E3F1EC); box-shadow: 0 0 0 3px rgba(11, 74, 58, .12); }
+.keypad-field .field-label { font-size: 12.5px; font-weight: 600; color: var(--color-text-muted, #5b6662); line-height: 1.3; }
+.keypad-field .field-val { font-size: 28px !important; font-weight: 800; line-height: 1.1; color: var(--color-ink, #13201b); font-variant-numeric: tabular-nums; }
+.keypad-field.active .field-val { color: var(--color-primary-text, #0B4A3A); }
+.touch-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; direction: ltr; }
+.touch-keypad .key-btn {
+  height: 54px; border-radius: 14px; border: 1px solid var(--color-parchment-border, #d9dfdc); cursor: pointer;
+  background: var(--color-reading-surface, #fff); color: var(--color-ink, #13201b);
+  font: inherit; font-size: 22px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none;
+}
+.touch-keypad .key-btn:active { transform: scale(.95); background: var(--color-primary-tint, #E3F1EC); }
+.touch-keypad .key-clear, .touch-keypad .key-backspace { font-size: 15px; color: var(--color-text-muted, #5b6662); background: var(--color-parchment, #f7f4ec); }
+.modal-card:has(.touch-keypad) .modal-actions { margin: 0 !important; }
+.modal-card:has(.touch-keypad) .btn-jump { min-height: 54px !important; border-radius: 16px !important; font-size: 17px !important; }
+@media (max-height: 640px) {
+  .touch-keypad .key-btn { height: 46px; }
+  .keypad-field { min-height: 64px; }
+}
+[data-theme="dark"] .keypad-field { background: #16211D; border-color: #2E3D37; }
+[data-theme="dark"] .keypad-field.active { background: #12352B; border-color: #3E9A7E; }
+[data-theme="dark"] .touch-keypad .key-btn { background: #1B2723; border-color: #2E3D37; color: #E8EFEC; }
