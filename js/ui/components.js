@@ -152,6 +152,18 @@ export const UIComponents = {
     };
 
     render();
+    // Tap outside the card or press Escape to close
+    const close = () => { if (dialog.parentNode) dialog.parentNode.removeChild(dialog); document.removeEventListener("keydown", onKey); };
+    const onKey = (e) => {
+      if (e.key === "Escape") close();
+      else if (/^[0-9]$/.test(e.key)) { const k = dialog.querySelector(`.key-btn[data-key="${e.key}"]`); if (k) k.click(); }
+      else if (e.key === "Backspace") { const k = dialog.querySelector("[data-action='backspace']"); if (k) k.click(); }
+      else if (e.key === "Enter") { const k = dialog.querySelector(".btn-jump"); if (k) k.click(); }
+    };
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) close(); });
+    document.addEventListener("keydown", onKey);
+    const observer = new MutationObserver(() => { if (!dialog.isConnected) { document.removeEventListener("keydown", onKey); observer.disconnect(); } });
+    observer.observe(document.body, { childList: true });
     document.body.appendChild(dialog);
   },
 

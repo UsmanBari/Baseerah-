@@ -1494,8 +1494,10 @@ function renderMushafView(container, surahData, sNum, aNum, totalAyahs, isUr) {
         maxAyahs: totalAyahs,
         currentSurah: sNum,
         onJump: (s, a) => {
-          const targetEl = container.querySelector(`#mushaf-ayah-${a}`);
+          // Another surah: open it there. Same surah: scroll to the ayah on this page.
+          const targetEl = s === sNum ? container.querySelector(`#mushaf-ayah-${a}`) : null;
           if (targetEl) {
+            history.replaceState(null, "", `#quran/${s}/${a}`);
             targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
             targetEl.classList.add("active-highlight");
             setTimeout(() => targetEl.classList.remove("active-highlight"), 1200);
