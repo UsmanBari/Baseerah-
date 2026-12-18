@@ -78,7 +78,11 @@ export function showRecitHintOnce(used = false) {
     if (used) { localStorage.setItem(k, "1"); return; }
     if (localStorage.getItem(k)) return;
     localStorage.setItem(k, "1");
-    setTimeout(() => UIComponents.showToast(t("tipDoubleTapWord", state.lang)), 900);
+    setTimeout(() => {
+      // Not over an open word card or dialog: show it another time instead.
+      if (document.querySelector(".bottom-sheet-overlay, .modal-overlay")) { localStorage.removeItem(k); return; }
+      UIComponents.showToast(t("tipDoubleTapWord", state.lang));
+    }, 900);
   } catch (e) { /* storage blocked */ }
 }
 

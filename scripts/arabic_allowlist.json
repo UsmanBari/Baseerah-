@@ -2370,6 +2370,9 @@
     },
     "باب": {
       "reason": "Urdu UI label (Hadith of the day)"
+    },
+    "پلان": {
+      "reason": "Urdu UI label (Complete Quran Plan / word-part pronouns)"
     }
   },
   "js/core/morphology.js": {
@@ -2648,6 +2651,42 @@
     },
     "ضمیر": {
       "reason": "UI label in Urdu"
+    },
+    "فِیْ": {
+      "reason": "Urdu UI label (Complete Quran Plan / word-part pronouns)"
+    },
+    "هِ": {
+      "reason": "Urdu UI label (Complete Quran Plan / word-part pronouns)"
+    },
+    "تمہارے": {
+      "reason": "Urdu UI label (Complete Quran Plan / word-part pronouns)"
+    },
+    "تمہاری": {
+      "reason": "Urdu UI label (Complete Quran Plan / word-part pronouns)"
+    },
+    "ہمارے": {
+      "reason": "Urdu UI label (Complete Quran Plan / word-part pronouns)"
+    },
+    "ہماری": {
+      "reason": "Urdu UI label (Complete Quran Plan / word-part pronouns)"
+    },
+    "میرے": {
+      "reason": "Urdu UI label (Complete Quran Plan / word-part pronouns)"
+    },
+    "میری": {
+      "reason": "Urdu UI label (Complete Quran Plan / word-part pronouns)"
+    },
+    "اسی": {
+      "reason": "Urdu UI label (Complete Quran Plan / word-part pronouns)"
+    },
+    "انہی": {
+      "reason": "Urdu UI label (Complete Quran Plan / word-part pronouns)"
+    },
+    "اُس": {
+      "reason": "Urdu UI label (Complete Quran Plan / word-part pronouns)"
+    },
+    "اُن": {
+      "reason": "Urdu UI label (Complete Quran Plan / word-part pronouns)"
     }
   },
   "js/screens/about.js": {
@@ -4125,6 +4164,12 @@
     },
     "بَعْدِ": {
       "reason": "UI label / educational tajweed guide in Urdu language"
+    },
+    "فِیـ": {
+      "reason": "Urdu UI label (Complete Quran Plan / word-part pronouns)"
+    },
+    "ـهِ": {
+      "reason": "Urdu UI label (Complete Quran Plan / word-part pronouns)"
     }
   },
   "data/namaz/duas.json": {

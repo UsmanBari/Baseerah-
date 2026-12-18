@@ -515,9 +515,16 @@ export const UIComponents = {
       const m = getMorphology(`${surahNum}:${ayahNum}:${wordIndex + 1}`, word);
       if (m && m.segmented && Array.isArray(m.parts) && m.parts.length > 1) {
         const isUrLang = state.lang === "ur";
-        partsHtml = `<div class="word-sheet-parts" dir="rtl" aria-label="${t("wordPartsLabel", state.lang)}">${m.parts.map((p) => {
+        // Show each piece in its joined shape (فِیـ + ـهِ), as it looks inside the word:
+        // a zero-width joiner on each side where the letters connect.
+        const ZWJ = "\u200D";
+        const NON_JOINING = /[\u0627\u0622\u0623\u0625\u0671\u062F\u0630\u0631\u0632\u0648\u0624\u0629\u0621\u06C3\u06D2]/;
+        const lastBase = (t) => (String(t).match(/[\u0621-\u064A\u0671-\u06D3]/g) || []).pop() || "";
+        const joins = (t) => { const c = lastBase(t); return !!c && !NON_JOINING.test(c); };
+        partsHtml = `<div class="word-sheet-parts" dir="rtl" aria-label="${t("wordPartsLabel", state.lang)}">${m.parts.map((p, i, all) => {
           const meaning = isUrLang ? (p.ur || p.en) : (p.en || p.ur);
-          return `<span class="word-part-chip ${p.type}"><span class="wp-ar" lang="ar">${p.ar}</span>${meaning ? `<span class="wp-en" dir="${isUrLang ? "rtl" : "ltr"}">${meaning}</span>` : ""}</span>`;
+          const shape = `${i > 0 && joins(all[i - 1].ar) ? ZWJ : ""}${p.ar}${i < all.length - 1 && joins(p.ar) ? ZWJ : ""}`;
+          return `<span class="word-part-chip ${p.type}"><span class="wp-ar" lang="ar">${shape}</span>${meaning ? `<span class="wp-en" dir="${isUrLang ? "rtl" : "ltr"}">${meaning}</span>` : ""}</span>`;
         }).join("")}</div>`;
       }
     } catch (e) { /* plain word */ }

@@ -2461,3 +2461,9 @@ body.kiosk-locked .moment-translations::after { display: none; }
 [data-theme="dark"] .hd-today .hd-en, [data-theme="dark"] .hd-today .hd-ur { color: #E8DCC0; }
 /* Phone: Hadith card comes before Learn Namaz */
 @media (max-width: 699px) { .home-pair > .tile-hadith-card { order: -1; } }
+/* Phone tools: 3 on top, 2 centred below, so longer labels ("Complete Quran Plan") fit on two lines */
+@media (max-width: 699px) {
+  .home-tools { display: flex !important; flex-wrap: wrap; justify-content: center; gap: 10px !important; }
+  .home-tools > .home-tool { flex: 0 0 calc((100% - 20px) / 3); min-width: 0; min-height: 104px; padding: 12px 6px !important; }
+  .home-tool span { font-size: 13px !important; line-height: 1.25 !important; text-align: center; overflow-wrap: anywhere; }
+}
