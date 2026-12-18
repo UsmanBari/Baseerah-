@@ -2355,6 +2355,21 @@
     },
     "سیکھنا": {
       "reason": "Urdu UI label (Learn Namaz step names on the home tile)"
+    },
+    "مراحل": {
+      "reason": "Urdu UI label (home Namaz and Hadith cards)"
+    },
+    "۱۴٬۹۴۰": {
+      "reason": "Urdu UI label (home Namaz and Hadith cards)"
+    },
+    "ابواب": {
+      "reason": "Urdu UI label (home Namaz and Hadith cards)"
+    },
+    "قرآن،": {
+      "reason": "Urdu UI label (app tagline)"
+    },
+    "باب": {
+      "reason": "Urdu UI label (Hadith of the day)"
     }
   },
   "js/core/morphology.js": {

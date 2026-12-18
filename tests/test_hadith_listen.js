@@ -34,12 +34,13 @@ const chapter = (b, c) => JSON.parse(fs.readFileSync(path.join(root, "data", "ha
 
     // Home: six tools including Hadith and Listen
     await p.goto(`http://localhost:${PORT}/#home`);
-    await p.waitForSelector(".home-tool[data-nav='hadith']");
-    assert.strictEqual(await p.locator(".home-tool").count(), 6, "six home tools");
-    await p.locator(".home-tool[data-nav='hadith']").click();
+    await p.waitForSelector(".tile-hadith-card");
+    assert.strictEqual(await p.locator(".home-tool").count(), 5, "five home tools");
+    assert.strictEqual(await p.locator(".home-tool[data-nav='listen']").count(), 1, "Listen tool");
+    await p.locator(".tile-hadith-card").click();
     await p.waitForSelector(".hd-book");
     assert.strictEqual(await p.locator(".hd-book").count(), 2, "Bukhari and Muslim");
-    console.log("  PASS: home tool opens Hadith with both books");
+    console.log("  PASS: home Hadith card opens Hadith with both books");
 
     // Book → chapter list → chapter 1, text identical to the data file
     await p.locator(".hd-book-bukhari").click();
@@ -146,10 +147,18 @@ const chapter = (b, c) => JSON.parse(fs.readFileSync(path.join(root, "data", "ha
     const k = await kctx.newPage();
     k.on("pageerror", (e) => errors.push(e.message));
     await k.route("**/build-flag.js", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.BASEERAH_BUILD="kiosk";' }));
-    await k.goto(`http://localhost:${PORT}/#hadith`);
+    await k.goto(`http://localhost:${PORT}/#home`);
+    await k.waitForSelector(".tile-hadith-card");
+    assert.strictEqual(await k.locator(".home-tool[data-nav='listen']:visible").count(), 0, "no Listen on kiosk");
+    await k.locator(".tile-hadith-card").click();
+    await k.waitForSelector(".hd-book");
+    assert.strictEqual(await k.locator(".hd-saved-link").count(), 0, "no saved list on a shared kiosk");
+    await k.evaluate(() => { location.hash = "#hadith/bukhari/1"; });
+    await k.waitForSelector(".hd-card");
+    assert.strictEqual(await k.locator(".hd-card [data-act='save']").count(), 0, "no Save on kiosk");
+    await k.evaluate(() => { location.hash = "#listen/1/1"; });
     await k.waitForFunction(() => location.hash === "#home" || location.hash === "");
-    assert.strictEqual(await k.locator(".home-tool[data-nav='hadith']").count(), 0);
-    console.log("  PASS: kiosk has no Hadith / Listen");
+    console.log("  PASS: kiosk has Hadith (read-only) and no Listen");
 
     assert.deepStrictEqual(errors, [], "no page errors");
     console.log("✅ HADITH + LISTEN TESTS PASSED");

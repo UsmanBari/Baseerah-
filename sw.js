@@ -1,5 +1,5 @@
 /* Baseerah — Offline Service Worker (Kiosk PWA) */
-const CACHE_NAME = "baseerah-v1.0.0-98630aa";
+const CACHE_NAME = "baseerah-v1.0.0-61b0365";
 
 // Caches that must survive app updates: the full-Quran download, surahs a
 // person has opened, and downloaded recitation audio.
@@ -197,7 +197,7 @@ self.addEventListener("fetch", (event) => {
   const sameOrigin = url.origin === self.location.origin;
   const isShell = sameOrigin && !pathname.startsWith("/.netlify/") && (
     event.request.mode === "navigate" ||
-    /\.(?:js|css|html|json|svg|png|webmanifest)$/.test(pathname)
+    /\.(?:m?js|css|html|json|svg|png|webmanifest)$/.test(pathname)
   );
   if (isShell) {
     event.respondWith(

@@ -69,7 +69,7 @@ export async function openHadithSheet(bookId, n, label) {
       ${h.ar ? `<p class="hd-ar" lang="ar" dir="rtl">${esc(h.ar)}</p>` : ""}
       ${h.ur ? `<p class="hd-ur" lang="ur" dir="rtl">${esc(h.ur)}</p>` : ""}
       ${h.en ? `<p class="hd-en" lang="en">${esc(h.en)}</p>` : ""}
-      ${state.isKiosk ? "" : `<button type="button" class="hd-btn-primary hadith-sheet-open">${Icons.scroll(18)} <span>${t("hadithOpenFull", state.lang)}</span></button>`}`;
+      <button type="button" class="hd-btn-primary hadith-sheet-open">${Icons.scroll(18)} <span>${t("hadithOpenFull", state.lang)}</span></button>`;
     const open = body.querySelector(".hadith-sheet-open");
     if (open) open.addEventListener("click", () => { close(); router.navigate(`hadith/${bookId}/${ch}/${n}`); });
     body.scrollTop = 0;
