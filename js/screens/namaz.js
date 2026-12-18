@@ -2,6 +2,7 @@
 import { state } from "../core/state.js";
 import { biLabel, t, toUrduDigits } from "../core/i18n.js";
 import { router } from "../core/router.js";
+import { linkHadithRefs } from "../ui/hadith-sheet.js";
 
 let activeTab = "steps"; // "steps" | "wudu" | "rakats" | "recite"
 let selectedStepIndex = null; // null = steps overview (phones); desktop shows step 1
@@ -165,7 +166,7 @@ function recitationCard(item, { compact = false } = {}) {
       <p class="rec-ur" lang="ur" dir="rtl">${item.ur}</p>
       <p class="rec-en" dir="ltr">${item.en}</p>
       ${item.note && !compact ? `<p class="rec-note">${item.note}</p>` : ""}
-      <p class="rec-ref">${item.kind === "quran" ? "" : t("recSource", state.lang) + " "}${item.ref || ""}</p>
+      <p class="rec-ref">${item.kind === "quran" ? "" : t("recSource", state.lang) + " "}${item.kind === "quran" ? (item.ref || "") : linkHadithRefs(item.ref || "")}</p>
     </article>`;
 }
 

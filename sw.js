@@ -1,5 +1,5 @@
 /* Baseerah — Offline Service Worker (Kiosk PWA) */
-const CACHE_NAME = "baseerah-v1.0.0-136d320";
+const CACHE_NAME = "baseerah-v1.0.0-1ca552c";
 
 // Caches that must survive app updates: the full-Quran download, surahs a
 // person has opened, and downloaded recitation audio.
@@ -84,7 +84,8 @@ const PRECACHE_ASSETS = [
   "./js/core/listen.js",
   "./js/screens/hadith.js",
   "./js/screens/listen.js",
-  "./js/screens/notfound.js"
+  "./js/screens/notfound.js",
+  "./js/ui/hadith-sheet.js"
 ];
 
 self.addEventListener("install", (event) => {
