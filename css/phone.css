@@ -2349,3 +2349,56 @@ body:has(.qv-player) .baseerah-toast { bottom: 112px !important; }
   font-family: 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', system-ui, sans-serif !important; font-size: .56em; line-height: 1; color: var(--color-gold-cream, #7A5700); font-weight: 700;
 }
 [data-theme="dark"] .pv-end { color: #E9C77B; background: rgba(233, 199, 123, .1); }
+
+/* ===================== Polish pass (kiosk + phone) ===================== */
+/* Learn Namaz tile: the six steps at a glance + a clear call to action */
+.tile-namaz-steps { display: none; }
+.tile-namaz-cta { display: none; }
+@media (min-width: 700px) {
+  .tile-namaz-emerald.home-v2-tile { display: flex !important; flex-direction: column; gap: 14px; }
+  .tile-namaz-steps { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .tns-step {
+    display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 6px; border-radius: 999px;
+    background: #fff; border: 1px solid rgba(201,162,39,.35); font-size: 13.5px; font-weight: 700; color: #0B4A3B;
+  }
+  .tns-step b { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(145deg, #0F5C4A, #1F8A6C); color: #F3D58E; font-size: 11.5px; }
+  .tns-step [lang="ur"] { font-family: var(--font-ur); font-weight: 400; font-size: 15px; line-height: 1.6; }
+  .tns-sep { width: 10px; height: 2px; border-radius: 2px; background: rgba(201,162,39,.5); }
+  .tile-namaz-cta {
+    display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px;
+    background: linear-gradient(145deg, #0F5C4A, #1F8A6C); color: #F3D58E; font-weight: 800; font-size: 14px;
+    box-shadow: 0 10px 22px -12px rgba(11,74,59,.8);
+  }
+  [dir="rtl"] .tile-namaz-cta svg { transform: scaleX(-1); }
+  [data-theme="dark"] .tns-step { background: #1F2B27; color: #E8EFEC; border-color: #3A4A44; }
+}
+
+/* Surah list heading: space between the English and Urdu titles */
+@media (min-width: 600px) {
+  .list-heading-gold .bi-en + .bi-ur { margin-left: 12px !important; margin-inline-start: 0; }
+  [dir="rtl"] .list-heading-gold .bi-en + .bi-ur { margin-left: 0 !important; margin-right: 12px !important; }
+}
+
+/* Featured ayah (kiosk side panel): show the whole translation, gently */
+body.kiosk-locked .moment-translations, .home-side-panel .moment-translations { max-height: none !important; }
+body.kiosk-locked .moment-translations::after { display: none; }
+.moment-en { font-size: 14.5px; line-height: 1.6; }
+@media (min-width: 700px) {
+  .tile-namaz-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .tile-namaz-row .tile-namaz-steps { flex: 1 1 auto; gap: 6px; margin: 0; }
+  .tile-namaz-row .tile-namaz-cta { margin-inline-start: auto; align-self: center; }
+  .tns-step { padding: 5px 10px 5px 5px; font-size: 13px; }
+  .tile-namaz-emerald.home-v2-tile { gap: 10px; }
+  .tile-namaz-emerald .tile-namaz-top { margin-bottom: -6px; }
+}
+@media (min-width: 700px) and (max-width: 1100px) { .tile-namaz-row .tile-namaz-cta { margin-inline-start: 0; } }
+@media (min-width: 700px) {
+  .tile-namaz-row .tile-namaz-cta { display: none !important; }
+  .tile-namaz-emerald.home-v2-tile { min-height: 0 !important; }
+}
+@media (min-width: 700px) {
+  .tile-namaz-emerald.home-v2-tile { height: auto !important; padding-bottom: 22px !important; }
+  .tile-namaz-emerald .tile-text-group .tile-desc-light { display: none; }
+  .tile-namaz-emerald .tile-text-group { margin-bottom: 2px; }
+}
