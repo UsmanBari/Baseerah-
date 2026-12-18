@@ -2352,6 +2352,9 @@
     },
     "رکی": {
       "reason": "Urdu UI label (recitation bar)"
+    },
+    "سیکھنا": {
+      "reason": "Urdu UI label (Learn Namaz step names on the home tile)"
     }
   },
   "js/core/morphology.js": {
@@ -3433,6 +3436,24 @@
     },
     "کریں": {
       "reason": "UI label / layout metadata in Urdu language"
+    },
+    "وضو": {
+      "reason": "Urdu UI label (Learn Namaz step names on the home tile)"
+    },
+    "تکبیر": {
+      "reason": "Urdu UI label (Learn Namaz step names on the home tile)"
+    },
+    "قیام": {
+      "reason": "Urdu UI label (Learn Namaz step names on the home tile)"
+    },
+    "رکوع": {
+      "reason": "Urdu UI label (Learn Namaz step names on the home tile)"
+    },
+    "سجدہ": {
+      "reason": "Urdu UI label (Learn Namaz step names on the home tile)"
+    },
+    "سلام": {
+      "reason": "Urdu UI label (Learn Namaz step names on the home tile)"
     }
   },
   "js/screens/namaz.js": {

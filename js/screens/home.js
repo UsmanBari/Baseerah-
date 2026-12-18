@@ -43,6 +43,8 @@ export async function renderHomeScreen(container) {
     return rawAr.replace(/[\s\uf500-\uf65d\u0660-\u0669\u06dd\u06de\u06df]+$/, "").trim();
   };
 
+  // The featured card is a glance: translation without footnote numbers (the reader shows them).
+  const plainTrans = (raw) => String(raw || "").replace(/\s*\[\d+\]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const renderTransWithFootnotes = (rawText, lang) => {
     if (!rawText) return "—";
     return rawText.replace(/\[(\d+)\]/g, (match, p1) => {
@@ -65,8 +67,8 @@ export async function renderHomeScreen(container) {
       };
 
   const currentCleanAr = cleanArabic(currentAyah.ar);
-  const currentUrHtml = renderTransWithFootnotes(currentAyah.ur, "ur");
-  const currentEnHtml = renderTransWithFootnotes(currentAyah.en, "en");
+  const currentUrHtml = plainTrans(currentAyah.ur);
+  const currentEnHtml = plainTrans(currentAyah.en);
 
   const prayerData = PrayerEngine.getPrayerTimes(new Date());
   const visibleSections = state.settings.kioskSections || { quran: true, namaz: true, prayerTimes: true };
@@ -274,6 +276,15 @@ export async function renderHomeScreen(container) {
                 <h3 class="tile-title-gold">${biLabel("namazCardTitle", "namazCardUr")}</h3>
                 <p class="tile-desc-light">${t("namazCardSub", state.lang)}</p>
               </div>
+              <div class="tile-namaz-row">
+              <div class="tile-namaz-steps" aria-hidden="true">
+                ${["Wudu|وضو", "Takbeer|تکبیر", "Qiyam|قیام", "Ruku|رکوع", "Sajdah|سجدہ", "Salam|سلام"].map((x, i) => {
+                  const [en, urName] = x.split("|");
+                  return `<span class="tns-step"><b>${i + 1}</b>${isUr ? `<span lang="ur">${urName}</span>` : en}</span>`;
+                }).join("")}
+              </div>
+              <span class="tile-namaz-cta">${t("namazStart", state.lang)} ${Icons.arrowRight(16)}</span>
+              </div>
             </button>
             ` : ""}
 
@@ -373,9 +384,9 @@ export async function renderHomeScreen(container) {
             `;
           }
           const ur = card.querySelector(".moment-ur");
-          if (ur) ur.innerHTML = renderTransWithFootnotes(nextAyah.ur, "ur");
+          if (ur) ur.innerHTML = plainTrans(nextAyah.ur);
           const en = card.querySelector(".moment-en");
-          if (en) en.innerHTML = renderTransWithFootnotes(nextAyah.en, "en");
+          if (en) en.innerHTML = plainTrans(nextAyah.en);
           card.classList.remove("fade-out");
         }, 300);
       }

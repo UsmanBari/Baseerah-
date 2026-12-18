@@ -399,7 +399,7 @@ export async function renderMeaningView(container, surahData, sNum, aNum) {
     getWords: (s, a) => (s === sNum ? (surahData.ayahs[a - 1] || {}).words || [] : []),
     onAyah: (a) => {
       const el = container.querySelector(`#mv-ayah-${a}`);
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (el) el.scrollIntoView({ behavior: "smooth", block: el.getBoundingClientRect().height > window.innerHeight * 0.6 ? "start" : "center" });
       Storage.saveLastRead(sNum, a, surahData.nameAr, surahData.nameEn);
     }
   });

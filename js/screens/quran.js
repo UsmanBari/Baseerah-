@@ -16,6 +16,15 @@ import { renderMeaningView, renderPageView, openSurahPicker, modeSwitchHtml, wor
 
 let selectedWordIndex = null;
 
+
+/** Scroll an ayah into view. A long ayah (taller than most of the screen) starts at the
+ *  top, so its first line isn't cut off; a short one sits in the middle. */
+function revealAyah(el, smooth = true) {
+  if (!el) return;
+  const tall = el.getBoundingClientRect().height > window.innerHeight * 0.6;
+  el.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: tall ? "start" : "center" });
+}
+
 function parseFootnotesMap(fnRaw) {
   const map = {};
   if (!fnRaw || typeof fnRaw !== "string") return map;
@@ -1498,7 +1507,7 @@ function renderMushafView(container, surahData, sNum, aNum, totalAyahs, isUr) {
           const targetEl = s === sNum ? container.querySelector(`#mushaf-ayah-${a}`) : null;
           if (targetEl) {
             history.replaceState(null, "", `#quran/${s}/${a}`);
-            targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            revealAyah(targetEl);
             targetEl.classList.add("active-highlight");
             setTimeout(() => targetEl.classList.remove("active-highlight"), 1200);
           } else {
@@ -1580,7 +1589,11 @@ function renderMushafView(container, surahData, sNum, aNum, totalAyahs, isUr) {
     } else {
       const targetAyahEl = container.querySelector(`#mushaf-ayah-${aNum}`);
       if (targetAyahEl) {
-        targetAyahEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        // Jump straight there (a smooth scroll through a long surah is slow and
+        // leaves the screen blank while it paints), then briefly mark the ayah.
+        revealAyah(targetAyahEl, false);
+        targetAyahEl.classList.add("active-highlight");
+        setTimeout(() => targetAyahEl.classList.remove("active-highlight"), 1400);
       }
     }
   }, 60);
@@ -1863,7 +1876,7 @@ function setupAudioPlayerUI(container, sNum, aNum, totalAyahs, surahData, isMush
         isAutoScrollPaused = false;
         resumeBtn.classList.remove("visible");
         const curEl = container.querySelector(`#mushaf-ayah-${audioManager.currentAyah || aNum}`);
-        if (curEl) curEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (curEl) revealAyah(curEl);
       });
     }
   }
@@ -1894,7 +1907,7 @@ function setupAudioPlayerUI(container, sNum, aNum, totalAyahs, surahData, isMush
       });
       if (!isAutoScrollPaused) {
         const targetEl = container.querySelector(`#mushaf-ayah-${nextAyahNum}`);
-        if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (targetEl) revealAyah(targetEl);
       }
     } else {
       router.navigate(`quran/${surahNum}/${nextAyahNum}`);
