@@ -91,7 +91,7 @@ router.register("learn", phoneOnly(renderLearnScreen));
 router.register("plan", phoneOnly(renderPlanScreen));
 router.register("qibla", phoneOnly(renderQiblaScreen));
 router.register("tasbeeh", phoneOnly(renderTasbeehScreen));
-router.register("hadith", phoneOnly(renderHadithScreen));
+router.register("hadith", renderHadithScreen); // Quran, Namaz and Hadith: on the kiosk too
 router.register("listen", phoneOnly(renderListenScreen));
 // Opened by the daily "Quran time" notification: jump to where the person left off.
 router.register("continue", () => {

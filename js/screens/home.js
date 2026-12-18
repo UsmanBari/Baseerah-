@@ -246,7 +246,6 @@ export async function renderHomeScreen(container) {
             <button type="button" class="home-tool" data-nav="plan">${Icons.calendar(22)}<span>${t("toolPlan", state.lang)}</span></button>
             <button type="button" class="home-tool" data-nav="qibla">${Icons.compass(22)}<span>${t("toolQibla", state.lang)}</span></button>
             <button type="button" class="home-tool" data-nav="tasbeeh">${Icons.beads(22)}<span>${t("toolTasbeeh", state.lang)}</span></button>
-            <button type="button" class="home-tool" data-nav="hadith">${Icons.scroll(22)}<span>${t("toolHadith", state.lang)}</span></button>
             <button type="button" class="home-tool" data-nav="listen">${Icons.headphones(22)}<span>${t("toolListen", state.lang)}</span></button>
           </nav>` : ""}
 
@@ -258,6 +257,8 @@ export async function renderHomeScreen(container) {
             </button>
             ` : ""}
 
+            <!-- 2. Learn Namaz + Hadith, side by side on wide screens -->
+            <div class="home-pair">
             <!-- 2. EMERALD TILE: Learn Namaz -->
             ${visibleSections.namaz !== false ? `
             <button type="button" class="home-v2-tile tile-namaz-emerald" data-nav="namaz">
@@ -276,17 +277,22 @@ export async function renderHomeScreen(container) {
                 <h3 class="tile-title-gold">${biLabel("namazCardTitle", "namazCardUr")}</h3>
                 <p class="tile-desc-light">${t("namazCardSub", state.lang)}</p>
               </div>
-              <div class="tile-namaz-row">
-              <div class="tile-namaz-steps" aria-hidden="true">
-                ${["Wudu|وضو", "Takbeer|تکبیر", "Qiyam|قیام", "Ruku|رکوع", "Sajdah|سجدہ", "Salam|سلام"].map((x, i) => {
-                  const [en, urName] = x.split("|");
-                  return `<span class="tns-step"><b>${i + 1}</b>${isUr ? `<span lang="ur">${urName}</span>` : en}</span>`;
-                }).join("")}
-              </div>
-              <span class="tile-namaz-cta">${t("namazStart", state.lang)} ${Icons.arrowRight(16)}</span>
-              </div>
+              <span class="tile-meta-line">${t("namazMeta", state.lang)}</span>
             </button>
             ` : ""}
+
+            <button type="button" class="home-v2-tile tile-hadith-card" data-nav="hadith">
+              <div class="tile-namaz-top">
+                <div class="tile-icon-badge hadith-badge">${Icons.scroll(30)}</div>
+                <span class="tile-badge-tag hadith-tag">${t("hadithSahih", state.lang)}</span>
+              </div>
+              <div class="tile-text-group">
+                <h3 class="tile-title-gold">${biLabel("hadithTitle")}</h3>
+                <p class="tile-desc-light">${t("hadithCardSub", state.lang)}</p>
+              </div>
+              <span class="tile-meta-line">${t("hadithCardMeta", state.lang)}</span>
+            </button>
+            </div>
 
             <!-- 3. TWO STACKED TILES: Surahs & Paras + Go to Ayah Keypad -->
             <div class="home-subtiles-column">

@@ -2240,7 +2240,7 @@ body:has(.sky-card) .hero-next-prayer { display: revert !important; }
 .ls-check { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--color-ink, #13201b); cursor: pointer; }
 .ls-check input { width: 20px; height: 20px; accent-color: var(--color-primary, #0B4A3A); }
 .ls-note { margin: 0; font-size: 12px; color: var(--color-text-faint, #7c8983); line-height: 1.5; }
-body.kiosk-locked .home-tool[data-nav="hadith"], body.kiosk-locked .home-tool[data-nav="listen"], body.kiosk-locked [data-listen] { display: none !important; }
+body.kiosk-locked .home-tool[data-nav="listen"], body.kiosk-locked [data-listen] { display: none !important; }
 .hd-jump-row select { flex: 1 1 140px; }
 .hd-jump-row input { flex: 0 0 84px; width: 84px; }
 .ls-stage { min-height: 240px; }
@@ -2402,3 +2402,60 @@ body.kiosk-locked .moment-translations::after { display: none; }
   .tile-namaz-emerald .tile-text-group .tile-desc-light { display: none; }
   .tile-namaz-emerald .tile-text-group { margin-bottom: 2px; }
 }
+
+/* ========== Home: Learn Namaz + Hadith, the main sections beside the Quran ========== */
+.home-pair { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 700px) { .home-pair { grid-template-columns: 1fr 1fr; gap: 16px; } }
+.home-pair > .home-v2-tile { display: flex !important; flex-direction: column; gap: 10px; min-height: 0 !important; height: auto !important; margin: 0 !important; text-align: start; }
+.home-pair .tile-desc-light { display: block !important; }
+.tile-meta-line {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 700; background: #fff; border: 1px solid rgba(201,162,39,.35); color: #0B4A3B;
+}
+.tile-hadith-card.home-v2-tile {
+  position: relative; overflow: hidden; cursor: pointer; padding: 22px !important; border-radius: 24px !important;
+  background: linear-gradient(140deg, #FFF8E8 0%, #F6E7C4 100%) !important; border: 1px solid rgba(176,122,31,.4) !important;
+  box-shadow: 0 14px 30px -24px rgba(122,85,24,.7) !important; color: var(--color-ink) !important;
+}
+.tile-hadith-card::after {
+  content: ""; position: absolute; inset-inline-end: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(176,122,31,.16), transparent 70%); pointer-events: none;
+}
+.tile-hadith-card .tile-namaz-top { display: flex; align-items: center; justify-content: space-between; }
+.tile-hadith-card .hadith-badge {
+  width: 58px; height: 58px; border-radius: 18px; display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(145deg, #8A5A12, #C9952E) !important; color: #FFF6DE !important; box-shadow: 0 10px 20px -12px rgba(122,85,24,.9);
+}
+.tile-hadith-card .hadith-tag { background: #fff !important; color: #8A5A12 !important; border: 1px solid rgba(176,122,31,.45) !important; }
+.tile-hadith-card .tile-title-gold, .tile-hadith-card h3 { color: #5C3B08 !important; }
+.tile-hadith-card .tile-desc-light { color: #6B5630 !important; }
+.tile-hadith-card .tile-meta-line { color: #7A5518; border-color: rgba(176,122,31,.45); }
+.tile-hadith-card:active, .tile-namaz-emerald:active { transform: scale(.985); }
+[data-theme="dark"] .tile-hadith-card.home-v2-tile { background: linear-gradient(140deg, #2A2214, #1E1911) !important; border-color: #5A4520 !important; }
+[data-theme="dark"] .tile-hadith-card .tile-title-gold, [data-theme="dark"] .tile-hadith-card h3 { color: #E9C77B !important; }
+[data-theme="dark"] .tile-hadith-card .tile-desc-light { color: #CDBB95 !important; }
+[data-theme="dark"] .tile-meta-line { background: #1F2B27; color: #E8EFEC; border-color: #3A4A44; }
+/* phone: five tools in one row */
+@media (max-width: 899px) { .home-tools { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } }
+@media (min-width: 900px) { .home-tools { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } }
+@media (max-width: 699px) {
+  .home-pair > .home-v2-tile { flex-direction: row !important; align-items: center !important; gap: 14px !important; padding: 16px !important; }
+  .home-pair .tile-meta-line, .home-pair .tile-badge-tag { display: none !important; }
+  .home-pair .tile-namaz-top { margin: 0 !important; flex-shrink: 0; }
+  .tile-hadith-card .hadith-badge { width: 52px; height: 52px; border-radius: 16px; }
+  .home-pair .tile-text-group { min-width: 0; flex: 1; }
+}
+
+/* Hadith of the day */
+.hd-today {
+  position: relative; overflow: hidden; padding: 18px 20px; border-radius: 22px; display: flex; flex-direction: column; gap: 12px;
+  background: linear-gradient(150deg, #FFF8E8, #F6E7C4); border: 1px solid rgba(176,122,31,.4); box-shadow: 0 14px 30px -24px rgba(122,85,24,.7);
+}
+.hd-today-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.hd-today-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #8A5A12; }
+.hd-today-ref { font-size: 13px; font-weight: 700; color: #5C3B08; background: #fff; border: 1px solid rgba(176,122,31,.4); padding: 4px 10px; border-radius: 999px; }
+.hd-today .hd-ar { font-size: calc(20px * var(--text-scale, 1)); }
+.hd-today .hd-en, .hd-today .hd-ur { color: #3D3220; }
+.hd-today-open { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; }
+[data-theme="dark"] .hd-today { background: linear-gradient(150deg, #2A2214, #1E1911); border-color: #5A4520; }
+[data-theme="dark"] .hd-today .hd-en, [data-theme="dark"] .hd-today .hd-ur { color: #E8DCC0; }

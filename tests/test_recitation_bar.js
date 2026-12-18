@@ -94,7 +94,7 @@ const audioState = (p) => p.evaluate(async () => {
       await p.waitForSelector(".hadith-sheet .hd-en");
       const src = chapter("bukhari", 10).find((r) => r[0] === 789);
       assert.strictEqual(await p.locator(".hadith-sheet .hd-en").textContent(), src[3], "Bukhari 789 text exact");
-      assert.strictEqual(await p.locator(".hadith-sheet-open").count(), kiosk ? 0 : 1, "Open in Hadith only on the phone");
+      assert.strictEqual(await p.locator(".hadith-sheet-open").count(), 1, "Open in Hadith button");
       await p.locator(".hadith-sheet .btn-close").click();
       await p.locator("[data-hadith-ref='muslim:897']").first().click();
       await p.waitForSelector(".hadith-sheet .hd-en");

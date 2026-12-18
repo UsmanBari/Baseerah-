@@ -66,7 +66,7 @@ export async function renderHadithScreen(container, params = []) {
   if (searchAbort) { searchAbort.abort(); searchAbort = null; }
   const [a, b, c] = params;
   if (!a) return renderBooks(container);
-  if (a === "saved") return renderSaved(container);
+  if (a === "saved") return state.isKiosk ? renderBooks(container) : renderSaved(container);
   if (!HADITH_BOOKS.includes(a)) return renderBooks(container);
   if (b === "n" && c) return openByNumber(container, a, Number(c));
   if (b !== undefined && b !== "") return renderChapter(container, a, Number(b), c ? Number(c) : null);
@@ -82,6 +82,7 @@ async function renderBooks(container) {
   const saved = Hadith.getSaved();
   container.querySelector(".hd-main").innerHTML = `
     <p class="hd-intro">${L("hadithIntro")}</p>
+    <section class="hd-today" aria-live="polite" hidden></section>
     <div class="hd-books">
       ${idx.books.map((bk) => `
         <button type="button" class="hd-book hd-book-${bk.id}" data-nav-to="hadith/${bk.id}">
@@ -104,17 +105,46 @@ async function renderBooks(container) {
         <button type="submit" class="hd-btn-primary">${L("hadithOpen")}</button>
       </div>
     </form>
-    <button type="button" class="hd-saved-link" data-nav-to="hadith/saved">
+    ${state.isKiosk ? "" : `<button type="button" class="hd-saved-link" data-nav-to="hadith/saved">
       ${Icons.bookmark(20)} <span>${L("hadithSaved")}</span> <b>${saved.length}</b>
-    </button>
+    </button>`}
     <p class="hd-source">${L("hadithSource")}</p>`;
   bindNav(container);
+  fillHadithOfTheDay(container.querySelector(".hd-today"), idx);
   container.querySelector(".hd-jump").addEventListener("submit", (e) => {
     e.preventDefault();
     const bk = container.querySelector("#hd-jump-book").value;
     const n = parseInt(container.querySelector("#hd-jump-num").value, 10);
     if (n > 0) router.navigate(`hadith/${bk}/n/${n}`);
   });
+}
+
+/* Hadith of the day: the same short-hadith list as the daily notification,
+ * one per day (the same for everyone on a given date), shown in full. */
+async function fillHadithOfTheDay(box, idx) {
+  if (!box) return;
+  try {
+    const list = (await import("../../netlify/lib/hadith-en.mjs")).default;
+    const now = new Date();
+    const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+    const [bookId, num, ch] = list[((day * 97) % list.length + list.length) % list.length];
+    const rows = await Hadith.chapter(bookId, ch);
+    const h = rows.find((x) => x.n === num);
+    if (!h || !box.isConnected) return;
+    const bk = idx.books.find((b) => b.id === bookId);
+    const p = showPrefs();
+    const tr = state.lang === "ur" && h.ur ? `<p class="hd-ur" lang="ur" dir="rtl">${esc(h.ur)}</p>` : (h.en ? `<p class="hd-en">${esc(h.en)}</p>` : "");
+    box.innerHTML = `
+      <div class="hd-today-head">
+        <span class="hd-today-kicker">${Icons.scroll(16)} ${L("hadithOfTheDay")}</span>
+        <span class="hd-today-ref">${esc(bk ? bk.name : "")} ${h.n}</span>
+      </div>
+      ${p.ar && h.ar ? `<p class="hd-ar" lang="ar" dir="rtl">${esc(h.ar)}</p>` : ""}
+      ${tr}
+      <button type="button" class="hd-btn-primary hd-today-open" data-nav-to="hadith/${bookId}/${ch}/${h.n}">${L("hadithReadInBook")} ${Icons.arrowRight(16)}</button>`;
+    box.hidden = false;
+    bindNav(box);
+  } catch (_) { /* offline: just the books */ }
 }
 
 function bindNav(container) {
@@ -320,10 +350,10 @@ function cardHtml(bk, ch, h) {
       ${h.ar ? `<p class="hd-ar" lang="ar" dir="rtl">${esc(h.ar)}</p>` : ""}
       ${h.ur ? `<p class="hd-ur" lang="ur" dir="rtl">${esc(h.ur)}</p>` : `<p class="hd-ur hd-missing">${L("hadithNoUrdu")}</p>`}
       ${h.en ? `<p class="hd-en" lang="en">${esc(h.en)}</p>` : `<p class="hd-en hd-missing">${L("hadithNoEnglish")}</p>`}
-      <footer class="hd-actions">
+      ${state.isKiosk ? "" : `<footer class="hd-actions">
         <button type="button" class="hd-act ${saved ? "is-on" : ""}" data-act="save" aria-pressed="${saved}" aria-label="${L("hadithSave")}">${Icons.bookmark(18)}<span>${L("hadithSave")}</span></button>
         <button type="button" class="hd-act" data-act="share" aria-label="${L("share")}">${Icons.share(18)}<span>${L("share")}</span></button>
-      </footer>
+      </footer>`}
     </article>`;
 }
 
