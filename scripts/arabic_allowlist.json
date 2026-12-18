@@ -2349,6 +2349,9 @@
     },
     "اپنا": {
       "reason": "Urdu UI label (Hadith and Listen mode screens, settings)"
+    },
+    "رکی": {
+      "reason": "Urdu UI label (recitation bar)"
     }
   },
   "js/core/morphology.js": {

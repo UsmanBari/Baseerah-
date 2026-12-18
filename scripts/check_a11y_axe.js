@@ -92,12 +92,19 @@ async function run() {
 
   for (const target of auditTargets) {
     console.log(`\n[A11y] Auditing: ${target.name}...`);
+    // The one-time "double-tap a word" tip appears ~1 s after the reader opens and fades in;
+    // mark it as seen so the audit measures the screen, not a half-faded tip.
+    await context.addInitScript(() => { try { localStorage.setItem('baseerah_tip_word_recite', '1'); } catch (_) {} });
     const page = await context.newPage();
     await page.goto(`http://localhost:${PORT}/${target.hash}`, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(600);
     await target.setup(page);
     await page.waitForTimeout(300);
 
+    // Let short-lived tips (toasts) finish fading in or out, so a half-faded
+    // tip isn't measured as low contrast.
+    await page.waitForFunction(() => [...document.querySelectorAll('.baseerah-toast')]
+      .every((el) => { const o = parseFloat(getComputedStyle(el).opacity); return o === 0 || o === 1; }), null, { timeout: 5000 }).catch(() => {});
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
       .analyze();

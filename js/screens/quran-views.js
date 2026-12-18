@@ -13,6 +13,7 @@ import { Storage } from "../core/storage.js";
 import { Integrity } from "../core/integrity.js";
 import { audioManager } from "../core/audio.js";
 import { UIComponents } from "../ui/components.js";
+import { Icons } from "../ui/icons.js";
 import { renderArabicWordHtml, getMorphology } from "../core/morphology.js";
 
 const pad3 = (n) => String(n).padStart(3, "0");
@@ -223,6 +224,83 @@ export function openSurahPicker() {
 const cleanWord = (ar) => String(ar || "").replace(/\s+[ۖ-ۭ-]+/g, "").trim();
 const cleanGloss = (g) => String(g || "").replace(/\s+/g, " ").trim();
 
+
+/* ---------- Recitation bar (Meaning and Page views) ----------
+ * Always there at the bottom: play / pause, previous / next ayah, stop.
+ * Every ayah play button in the view toggles too, so recitation can always be stopped. */
+function mountRecitationBar(container, { sNum, totalAyahs, startAyah, getWords, nameEn, nameAr, onAyah }) {
+  const screen = container.querySelector(".qv-screen");
+  if (!screen) return () => {};
+  const isUr = state.lang === "ur";
+  const bar = document.createElement("div");
+  bar.className = "qv-player";
+  bar.setAttribute("role", "region");
+  bar.setAttribute("aria-label", t("recitationBar", state.lang));
+  bar.innerHTML = `
+    <button type="button" class="qv-pl-btn qv-pl-step" data-pl="prev" aria-label="${t("prevAyah", state.lang)}">${Icons.skipBack(18)}</button>
+    <button type="button" class="qv-pl-btn qv-pl-main" data-pl="toggle" aria-label="${t("playAyah", state.lang)}">${Icons.play(24)}</button>
+    <button type="button" class="qv-pl-btn qv-pl-step" data-pl="next" aria-label="${t("nextAyah", state.lang)}">${Icons.skipFwd(18)}</button>
+    <span class="qv-pl-meta"><strong class="qv-pl-title"></strong><small class="qv-pl-sub"></small></span>
+    <button type="button" class="qv-pl-btn qv-pl-stop" data-pl="stop" aria-label="${t("stopRecitation", state.lang)}">${Icons.close(18)}<span>${t("stopWord", state.lang)}</span></button>`;
+  screen.appendChild(bar);
+  screen.classList.add("has-qv-player");
+
+  const mine = () => audioManager.currentSurah === sNum && !!audioManager.currentAudio;
+  const update = () => {
+    if (!bar.isConnected) return;
+    const active = mine();
+    const playing = active && audioManager.isPlayingAyah;
+    const ay = active ? audioManager.currentAyah : startAyah();
+    bar.classList.toggle("is-active", active);
+    bar.classList.toggle("is-playing", playing);
+    const main = bar.querySelector("[data-pl='toggle']");
+    main.innerHTML = playing ? Icons.pause(24) : Icons.play(24);
+    main.setAttribute("aria-label", t(playing ? "pauseAyah" : "playAyah", state.lang));
+    bar.querySelector(".qv-pl-title").textContent = `${isUr ? nameAr : nameEn} · ${t("ayahWord", state.lang)} ${ay}`;
+    bar.querySelector(".qv-pl-sub").textContent = playing ? t("reciting", state.lang) : active ? t("pausedWord", state.lang) : t("tapToListen", state.lang);
+    // Per-ayah buttons (Meaning view) show pause on the ayah being recited.
+    container.querySelectorAll("[data-play]").forEach((b) => {
+      const on = playing && Number(b.getAttribute("data-play")) === audioManager.currentAyah;
+      b.classList.toggle("is-playing", on);
+      b.innerHTML = on ? Icons.pause(18) : Icons.play(18);
+      b.setAttribute("aria-label", t(on ? "pauseAyah" : "playAyah", state.lang));
+    });
+  };
+
+  const start = (ayah) => {
+    if (audioManager.isMuted && audioManager.isMuted()) { UIComponents.showToast(t("mosqueMutedNotice", state.lang)); return; }
+    audioManager.playSurah(sNum, ayah, totalAyahs, { getWords });
+  };
+  /** Play/pause one ayah: pause it if it is the one playing, resume it if paused, else start there. */
+  const toggleAyah = (ayah) => {
+    if (mine() && audioManager.currentAyah === ayah) {
+      if (audioManager.isPlayingAyah) audioManager.pause();
+      else audioManager.resume();
+    } else start(ayah);
+    update();
+  };
+  bar.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pl]");
+    if (!b) return;
+    const act = b.getAttribute("data-pl");
+    if (act === "toggle") {
+      if (mine()) { if (audioManager.isPlayingAyah) audioManager.pause(); else audioManager.resume(); }
+      else start(startAyah());
+    } else if (act === "stop") audioManager.stop();
+    else if (act === "next" && mine()) audioManager.playNext();
+    else if (act === "prev" && mine()) audioManager.playPrevious();
+    update();
+  });
+
+  audioManager.onStateChange = () => update();
+  audioManager.onAyahChange = (s, a) => {
+    if (s === sNum && onAyah) onAyah(a);
+    setTimeout(update, 0);
+  };
+  update();
+  return toggleAyah;
+}
+
 export async function renderMeaningView(container, surahData, sNum, aNum) {
   const glossLang = state.settings.meaningGloss || (state.meaningDisplay === "en" ? "en" : "ur");
   const showFull = true;
@@ -277,8 +355,7 @@ export async function renderMeaningView(container, surahData, sNum, aNum) {
   container.querySelector(".mv-list").addEventListener("click", (e) => {
     const play = e.target.closest("[data-play]");
     if (play) {
-      const n = Number(play.getAttribute("data-play"));
-      audioManager.playSurah(sNum, n, surahData.ayahs.length, { getWords: (s, a) => (s === sNum ? (surahData.ayahs[a - 1] || {}).words || [] : []) });
+      toggleAyah(Number(play.getAttribute("data-play")));
       return;
     }
     const wEl = e.target.closest(".mv-w");
@@ -314,14 +391,20 @@ export async function renderMeaningView(container, surahData, sNum, aNum) {
     lit = [...ayEl.querySelectorAll(`[data-w="${idx}"]`)];
     lit.forEach((el) => el.classList.add("is-reciting"));
   };
-  audioManager.onAyahChange = (s, a) => {
-    if (s !== sNum) return;
-    const el = container.querySelector(`#mv-ayah-${a}`);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-    Storage.saveLastRead(sNum, a, surahData.nameAr, surahData.nameEn);
-  };
+  // Which ayah is on screen now: where "Play" in the bar starts from.
+  let seenAyah = aNum || 1;
+  const toggleAyah = mountRecitationBar(container, {
+    sNum, totalAyahs: surahData.ayahs.length, nameEn: surahData.nameEn, nameAr: surahData.nameAr,
+    startAyah: () => seenAyah,
+    getWords: (s, a) => (s === sNum ? (surahData.ayahs[a - 1] || {}).words || [] : []),
+    onAyah: (a) => {
+      const el = container.querySelector(`#mv-ayah-${a}`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      Storage.saveLastRead(sNum, a, surahData.nameAr, surahData.nameEn);
+    }
+  });
   // Remember reading position as ayahs scroll past.
-  trackVisible(container, ".mv-ayah", (a) => Storage.saveLastRead(sNum, a, surahData.nameAr, surahData.nameEn));
+  trackVisible(container, ".mv-ayah", (a) => { seenAyah = a; Storage.saveLastRead(sNum, a, surahData.nameAr, surahData.nameEn); });
   const target = container.querySelector(`#mv-ayah-${aNum}`);
   if (target && aNum > 1) target.scrollIntoView({ block: "start" });
 }
@@ -352,7 +435,12 @@ function pageAyahHtml(sNum, a, colours) {
   const words = a.words || [];
   const joined = words.map((w) => w.ar).join(" ");
   if (!words.length || !String(a.arFull || "").startsWith(joined)) return esc(a.arFull);
-  const tail = esc(a.arFull.slice(joined.length)); // numbered end-of-ayah glyph
+  // After the last word: the text's own marks (waqf signs etc., kept as they are), then the
+  // ayah number. The source's numbered end glyph (a private-use font character) is replaced
+  // with a marker drawn from the real ayah number: in a few ayahs (e.g. all of Al-Fatihah)
+  // that glyph's number is off by one.
+  const marks = a.arFull.slice(joined.length).replace(/[\uE000-\uF8FF]/g, "").trimEnd();
+  const tail = `${esc(marks)} <span class="pv-end" aria-label="${t("ayahWord", state.lang)} ${a.number}">${toArabicDigits(a.number)}</span>`;
   const inner = (w, i) => {
     if (colours === "tajweed") return w.arTajweed || esc(w.ar);
     if (colours === "meaning") return `<span class="pv-mw c${i % 2}">${esc(w.ar)}</span>`;
@@ -472,4 +560,31 @@ export async function renderPageView(container, sNum, aNum) {
   });
   bindLongPressRecite(frame, ".pw", wordArgs);
   showRecitHintOnce();
+
+  // Recitation of this page: from its first ayah, through the surah; the page
+  // turns by itself when the recitation reaches the next page.
+  const sd = datas.find((d) => d.number === s0) || main;
+  const onPage = (s, a) => !!frame.querySelector(`.pv-ayah[data-s="${s}"][data-a="${a}"]`);
+  const markAyah = (s, a) => frame.querySelectorAll(".pv-ayah").forEach((el) => {
+    el.classList.toggle("is-reciting-ayah", Number(el.getAttribute("data-s")) === s && Number(el.getAttribute("data-a")) === a);
+  });
+  mountRecitationBar(container, {
+    sNum: s0, totalAyahs: sd.ayahs.length, nameEn: sd.nameEn, nameAr: sd.nameAr,
+    startAyah: () => a0,
+    getWords: (s, a) => (s === s0 ? (sd.ayahs[a - 1] || {}).words || [] : []),
+    onAyah: (a) => {
+      if (!container.isConnected) return;
+      if (onPage(s0, a)) markAyah(s0, a);
+      else router.navigate(`quran/${s0}/${a}`);
+    }
+  });
+  let litW = null;
+  audioManager.onWordHighlight = (idx) => {
+    if (litW) { litW.classList.remove("mw-reciting"); litW = null; }
+    if (idx === null || idx === undefined || audioManager.currentSurah !== s0) return;
+    markAyah(s0, audioManager.currentAyah);
+    const el = frame.querySelector(`.pv-ayah[data-s="${s0}"][data-a="${audioManager.currentAyah}"] .pw[data-w="${idx}"]`);
+    if (el) { el.classList.add("mw-reciting"); litW = el; }
+  };
+  if (audioManager.currentSurah === s0 && audioManager.currentAyah) markAyah(s0, audioManager.currentAyah);
 }
