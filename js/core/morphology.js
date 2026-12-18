@@ -329,6 +329,23 @@ export function segmentWord(ar, en, ur = "") {
 }
 
 /** Build parts from a known split (QUL lemma data), labelling each part. */
+
+/* When a pronoun ending is split off (فِیْ + هِ), the stem chip shows the word's
+   meaning without the pronoun and without words added only for English
+   ("in it (are)" → "in"). If nothing is left, the full meaning is shown. */
+const EN_PRONOUNS = new Set(["it", "him", "his", "her", "hers", "them", "their", "theirs", "you", "your", "yours", "us", "our", "ours", "me", "my", "mine", "they", "he", "she", "we"]);
+const UR_PRONOUNS = new Set(["اس", "ان", "اسے", "انہیں", "انہوں", "تم", "تمہیں", "تمہارے", "تمہاری", "تمہارا", "ہم", "ہمیں", "ہمارے", "ہماری", "ہمارا", "مجھے", "میرے", "میری", "میرا", "اسی", "انہی", "اُس", "اُن"]);
+function stemGlossEn(en) {
+  const full = String(en || "").replace(/[()\[\]]/g, "").trim();
+  const kept = String(en || "").replace(/\([^)]*\)|\[[^\]]*\]/g, " ").split(/\s+/).filter((w) => w && !EN_PRONOUNS.has(w.toLowerCase().replace(/[^a-z]/g, ""))).join(" ").trim();
+  return kept || full;
+}
+function stemGlossUr(ur) {
+  const full = String(ur || "").trim();
+  const kept = full.split(/\s+/).filter((w) => w && !UR_PRONOUNS.has(w)).join(" ").trim();
+  return kept || full;
+}
+
 function fromSplit(word, pre, suf) {
   const full = String(word.ar || "");
   const prefix = full.slice(0, pre);
@@ -348,7 +365,7 @@ function fromSplit(word, pre, suf) {
   const shown = (t) => t.replace(/\s+\S*$/, "");
   const parts = [];
   if (prefix) parts.push({ type: "prefix", ar: prefix, en: keys.map((k) => pLabel(k, "en")).filter(Boolean).join(" + "), ur: keys.map((k) => pLabel(k, "ur")).filter(Boolean).join(" + ") });
-  parts.push({ type: "stem", ar: shown(stem) || stem, en: String(word.en || "").replace(/[()\[\]]/g, ""), ur: String(word.ur || "") });
+  parts.push({ type: "stem", ar: shown(stem) || stem, en: suffix ? stemGlossEn(word.en) : String(word.en || "").replace(/[()\[\]]/g, ""), ur: suffix ? stemGlossUr(word.ur) : String(word.ur || "") });
   if (suffix) {
     const rp = rule && rule.suffix === suffix ? rule.parts.find((x) => x.type === "suffix") : null;
     parts.push({ type: "suffix", ar: shown(suffix) || suffix, en: rp ? rp.en : "attached ending (him / you / us …)", ur: rp ? rp.ur : "ساتھ لگا ضمیر" });
