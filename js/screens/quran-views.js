@@ -21,14 +21,23 @@ const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 
 /* ── Word taps: one tap = details, double-tap / long-press = hear the word ── */
 
-let _tapEl = null, _tapTimer = null;
+let _tapKey = null, _tapTimer = null;
+const DOUBLE_TAP_MS = 340;
+/** Identity of a word that survives re-renders (surah:ayah:word when known). */
+function tapKey(el) {
+  const blk = el.closest("[data-ayah], [data-ayah-num], .pv-ayah, [data-a]");
+  const ay = blk ? (blk.getAttribute("data-ayah") || blk.getAttribute("data-ayah-num") || blk.getAttribute("data-a") || "") : "";
+  const s = blk ? (blk.getAttribute("data-s") || "") : "";
+  return `${s}:${ay}:${el.getAttribute("data-w") || el.getAttribute("data-word-idx") || ""}`;
+}
 /** Call on every word click. Waits briefly to see if a second tap follows. */
 export function wordTap(el, single, double) {
-  if (audioManager.isPlayingAyah) { clearTimeout(_tapTimer); _tapTimer = null; _tapEl = null; single(); return; }
-  if (_tapEl === el && _tapTimer) { clearTimeout(_tapTimer); _tapTimer = null; _tapEl = null; double(); return; }
+  if (audioManager.isPlayingAyah) { clearTimeout(_tapTimer); _tapTimer = null; _tapKey = null; single(); return; }
+  const key = tapKey(el);
+  if (_tapKey === key && _tapTimer) { clearTimeout(_tapTimer); _tapTimer = null; _tapKey = null; double(); return; }
   clearTimeout(_tapTimer);
-  _tapEl = el;
-  _tapTimer = setTimeout(() => { _tapTimer = null; _tapEl = null; single(); }, 260);
+  _tapKey = key;
+  _tapTimer = setTimeout(() => { _tapTimer = null; _tapKey = null; single(); }, DOUBLE_TAP_MS);
 }
 
 /** Recite one word and make it glow while it plays. */
@@ -44,30 +53,34 @@ export function reciteWordGlow(sNum, ayahNum, idx, el) {
 
 /** Long-press a word (phones) to hear it. resolve(el) → [surah, ayah, idx] or null. */
 export function bindLongPressRecite(root, selector, resolve) {
-  let timer = null, x0 = 0, y0 = 0;
+  if (!root) return;
+  let timer = null, x0 = 0, y0 = 0, firedAt = 0;
   root.addEventListener("pointerdown", (e) => {
     const el = e.target.closest(selector);
     if (!el || e.pointerType === "mouse") return;
     x0 = e.clientX; y0 = e.clientY;
     clearTimeout(timer);
     timer = setTimeout(() => {
+      timer = null;
       const args = resolve(el);
       if (!args) return;
-      el.dataset.longPressed = "1";
-      clearTimeout(_tapTimer); _tapTimer = null; _tapEl = null;
+      firedAt = Date.now();
+      clearTimeout(_tapTimer); _tapTimer = null; _tapKey = null;
       if (navigator.vibrate) { try { navigator.vibrate(12); } catch (err) { /* ignore */ } }
       reciteWordGlow(args[0], args[1], args[2], el);
-    }, 480);
+    }, 420);
   }, { passive: true });
-  const cancel = () => clearTimeout(timer);
+  const cancel = () => { clearTimeout(timer); timer = null; };
   root.addEventListener("pointerup", cancel, { passive: true });
   root.addEventListener("pointercancel", cancel, { passive: true });
-  root.addEventListener("pointermove", (e) => { if (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10) cancel(); }, { passive: true });
+  root.addEventListener("pointermove", (e) => { if (timer && (Math.abs(e.clientX - x0) > 16 || Math.abs(e.clientY - y0) > 16)) cancel(); }, { passive: true });
   root.addEventListener("contextmenu", (e) => { if (e.target.closest(selector)) e.preventDefault(); });
-  // swallow the click that follows a long-press
+  // Swallow only the click that comes straight after a long-press (some phones
+  // send one, some don't), so the next normal tap always works.
   root.addEventListener("click", (e) => {
-    const el = e.target.closest(selector);
-    if (el && el.dataset.longPressed) { delete el.dataset.longPressed; e.stopImmediatePropagation(); e.preventDefault(); }
+    if (!firedAt || Date.now() - firedAt > 1500 || !e.target.closest(selector)) return;
+    firedAt = 0;
+    e.stopImmediatePropagation(); e.preventDefault();
   }, true);
 }
 
