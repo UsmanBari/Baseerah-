@@ -953,13 +953,12 @@ export async function renderQuranScreen(container, params = []) {
         container.querySelectorAll(".wbw-interlinear-tile").forEach((t) => t.classList.toggle("selected", t === tile));
       }
 
-      // Play authentic single word pronunciation audio
-      const wordRes = audioManager.playWord(sNum, aNum, idx);
-      if (wordRes && !wordRes.played && wordRes.reason === "mosque_mute_active") {
-        UIComponents.showToast(isUr ? wordRes.messageUr : wordRes.messageEn);
-      }
+      // Words mode: a tap recites the word (works offline from saved recitation too).
+      reciteWordGlow(sNum, aNum, idx, tile);
     });
   });
+  bindLongPressRecite(container.querySelector(".wbw-interlinear-grid, .wbw-tiles, .quran-reading-viewport") || container, ".wbw-interlinear-tile",
+    (el) => [sNum, aNum, parseInt(el.getAttribute("data-word-idx"), 10)]);
 
   // Tap Footnote marker -> Bottom sheet
   container.querySelectorAll(".fn-ref-btn").forEach((btn) => {
