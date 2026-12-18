@@ -2459,3 +2459,5 @@ body.kiosk-locked .moment-translations::after { display: none; }
 .hd-today-open { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; }
 [data-theme="dark"] .hd-today { background: linear-gradient(150deg, #2A2214, #1E1911); border-color: #5A4520; }
 [data-theme="dark"] .hd-today .hd-en, [data-theme="dark"] .hd-today .hd-ur { color: #E8DCC0; }
+/* Phone: Hadith card comes before Learn Namaz */
+@media (max-width: 699px) { .home-pair > .tile-hadith-card { order: -1; } }
