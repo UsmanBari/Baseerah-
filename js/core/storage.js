@@ -5,7 +5,9 @@ const STORAGE_KEYS = {
   ANALYTICS: "baseerah_analytics",
   LAST_READ: "baseerah_last_read",
   BOOKMARKS: "baseerah_bookmarks",
-  MEMORIZED: "baseerah_memorized"
+  MEMORIZED: "baseerah_memorized",
+  NOTES: "baseerah_notes",
+  SAVED_HADITH: "baseerah_hadith_saved"
 };
 
 const DEFAULT_SETTINGS = {
@@ -295,7 +297,52 @@ export const Storage = {
     }
   },
 
-  /** Backup of the person's own progress: bookmarks, memorized ayahs, last read. */
+  /** The reader's own notes: { "2:255": { text, ts } }. */
+  getNotesMap() {
+    try {
+      const v = JSON.parse(localStorage.getItem(STORAGE_KEYS.NOTES) || "{}");
+      return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+    } catch (e) {
+      return {};
+    }
+  },
+  getNote(surah, ayah) {
+    const n = this.getNotesMap()[`${Number(surah)}:${Number(ayah)}`];
+    return n && typeof n.text === "string" && n.text ? n : null;
+  },
+  /** Newest first. */
+  getNotes() {
+    const map = this.getNotesMap();
+    return Object.keys(map)
+      .filter((k) => /^\d{1,3}:\d{1,3}$/.test(k) && map[k] && typeof map[k].text === "string" && map[k].text)
+      .map((k) => ({ surah: Number(k.split(":")[0]), ayah: Number(k.split(":")[1]), text: map[k].text, ts: Number(map[k].ts) || 0 }))
+      .sort((a, b) => b.ts - a.ts);
+  },
+  /** Saves a note; empty text removes it. Returns false when the phone's storage is full. */
+  setNote(surah, ayah, text) {
+    try {
+      const map = this.getNotesMap();
+      const key = `${Number(surah)}:${Number(ayah)}`;
+      const clean = String(text || "").trim().slice(0, 2000);
+      if (clean) map[key] = { text: clean, ts: Date.now() };
+      else delete map[key];
+      localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(map));
+      return true;
+    } catch (e) {
+      console.warn("Storage.setNote failed:", e);
+      return false;
+    }
+  },
+  getSavedHadith() {
+    try {
+      const v = JSON.parse(localStorage.getItem(STORAGE_KEYS.SAVED_HADITH) || "[]");
+      return Array.isArray(v) ? v : [];
+    } catch (e) {
+      return [];
+    }
+  },
+
+  /** Backup of the person's own data: bookmarks, memorized ayahs, notes, saved hadith, last read. */
   exportBackup() {
     return {
       app: "baseerah",
@@ -303,6 +350,8 @@ export const Storage = {
       exportedAt: new Date().toISOString(),
       bookmarks: this.getBookmarks(),
       memorized: this.getMemorized(),
+      notes: this.getNotesMap(),
+      savedHadith: this.getSavedHadith(),
       lastRead: this.getLastRead()
     };
   },
@@ -344,6 +393,24 @@ export const Storage = {
         memorizedAdded++;
       }
       localStorage.setItem(STORAGE_KEYS.MEMORIZED, JSON.stringify(mem));
+
+      const notes = this.getNotesMap();
+      const moreNotes = data.notes && typeof data.notes === "object" ? data.notes : {};
+      for (const key of Object.keys(moreNotes).slice(0, 7000)) {
+        const m = key.match(/^(\d{1,3}):(\d{1,3})$/);
+        const n = moreNotes[key];
+        if (!m || !validRef(Number(m[1]), Number(m[2])) || notes[key] || !n || typeof n.text !== "string" || !n.text.trim()) continue;
+        notes[key] = { text: n.text.trim().slice(0, 2000), ts: Number(n.ts) || Date.now() };
+      }
+      localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(notes));
+
+      const hadith = this.getSavedHadith();
+      for (const h of Array.isArray(data.savedHadith) ? data.savedHadith.slice(0, 500) : []) {
+        if (!h || !["bukhari", "muslim"].includes(h.b) || !(Number(h.n) > 0) || !Number.isInteger(Number(h.c))) continue;
+        if (hadith.some((x) => x.b === h.b && x.n === Number(h.n))) continue;
+        hadith.push({ b: h.b, c: Number(h.c), n: Number(h.n), p: String(h.p || "").slice(0, 140), at: Number(h.at) || Date.now() });
+      }
+      localStorage.setItem(STORAGE_KEYS.SAVED_HADITH, JSON.stringify(hadith.slice(0, 500)));
 
       const lr = data.lastRead;
       if (lr && validRef(Number(lr.surah), Number(lr.ayah)) && !this.getLastRead()) {

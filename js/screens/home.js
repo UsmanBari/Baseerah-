@@ -9,6 +9,7 @@ import { PrayerEngine } from "../core/prayer-times.js";
 import { NotificationManager } from "../core/notifications.js";
 import { formatHijri, getHijriParts } from "../core/hijri.js";
 import { ReadingTracker } from "../core/reading-tracker.js";
+import { ayahText } from "../core/ayah-text.js";
 
 let tapCount = 0;
 let tapTimer = null;
@@ -143,7 +144,7 @@ export async function renderHomeScreen(container) {
               </div>
               ${!state.isKiosk ? `
               <div class="hero-actions">
-                <button type="button" class="hero-action" data-nav="surahs/search" aria-label="${t("searchQuran", state.lang)}">${Icons.search(22)}</button>
+                <button type="button" class="hero-action" data-nav="search" aria-label="${t("searchQuran", state.lang)}">${Icons.search(22)}</button>
                 <button type="button" class="hero-action" data-nav="settings" aria-label="${t("appSettings", state.lang)}">${Icons.settings(22)}</button>
               </div>` : ""}
             </div>
@@ -247,6 +248,7 @@ export async function renderHomeScreen(container) {
             <button type="button" class="home-tool" data-nav="qibla">${Icons.compass(22)}<span>${t("toolQibla", state.lang)}</span></button>
             <button type="button" class="home-tool" data-nav="tasbeeh">${Icons.beads(22)}<span>${t("toolTasbeeh", state.lang)}</span></button>
             <button type="button" class="home-tool" data-nav="listen">${Icons.headphones(22)}<span>${t("toolListen", state.lang)}</span></button>
+            <button type="button" class="home-tool" data-nav="saved">${Icons.bookmark(22)}<span>${t("savedTitle", state.lang)}</span></button>
           </nav>` : ""}
 
           <div class="home-tiles-grid">
@@ -297,7 +299,7 @@ export async function renderHomeScreen(container) {
             <!-- 3. TWO STACKED TILES: Surahs & Paras + Go to Ayah Keypad -->
             <div class="home-subtiles-column">
               <!-- Surahs & Paras Tile -->
-              <button type="button" class="home-v2-tile tile-subtile" data-nav="surahs">
+              <button type="button" class="home-v2-tile tile-subtile subtile-surahs" data-nav="surahs">
                 <div class="subtile-icon">
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary-text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                     <rect x="3" y="3" width="7" height="7"/>
@@ -313,7 +315,7 @@ export async function renderHomeScreen(container) {
               </button>
 
               <!-- Search Tile -->
-              <button type="button" class="home-v2-tile tile-subtile" data-nav="surahs/search">
+              <button type="button" class="home-v2-tile tile-subtile subtile-search" data-nav="search">
                 <div class="subtile-icon">${Icons.search(24)}</div>
                 <div class="subtile-text">
                   <h4>${biLabel("searchQuran")}</h4>
@@ -321,13 +323,6 @@ export async function renderHomeScreen(container) {
                 </div>
               </button>
 
-              ${!state.isKiosk ? `              <button type="button" class="home-v2-tile tile-subtile" id="home-bookmarks-btn">
-                <div class="subtile-icon">${Icons.bookmark(24)}</div>
-                <div class="subtile-text">
-                  <h4>${biLabel("bookmarks")}</h4>
-                  <span class="subtile-hint">${t("bookmarksSub", state.lang)}</span>
-                </div>
-              </button>` : ""}
 
               <!-- Settings Tile -->
               <button type="button" class="home-v2-tile tile-subtile" id="home-settings-btn">
@@ -408,16 +403,6 @@ export async function renderHomeScreen(container) {
   });
 
   // Keypad trigger
-  const bmBtn = container.querySelector("#home-bookmarks-btn");
-  if (bmBtn) {
-    bmBtn.addEventListener("click", () => {
-      UIComponents.showBookmarksModal((s, a) => {
-        if (featuredInterval) clearInterval(featuredInterval);
-        router.navigate(`quran/${s}/${a}`);
-      });
-    });
-  }
-
   const settingsBtn = container.querySelector("#home-settings-btn");
   if (settingsBtn) {
     settingsBtn.addEventListener("click", () => {
@@ -700,6 +685,6 @@ async function fillQuranHero(container) {
     const { loadSurahData } = await import("./quran-views.js");
     const data = await loadSurahData(s);
     const ay = data.ayahs[a - 1];
-    if (ay && el.isConnected) el.textContent = ay.arFull;
+    if (ay && el.isConnected) el.textContent = ayahText(ay);
   } catch (e) { /* keep the Bismillah */ }
 }

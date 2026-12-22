@@ -4,6 +4,7 @@ import { Storage } from "../core/storage.js";
 import { t, toUrduDigits } from "../core/i18n.js";
 import { router } from "../core/router.js";
 import { showShareSheet } from "../ui/share.js";
+import { moreButton, noteSlot, wireAyahMore } from "../ui/ayah-sheet.js";
 import { ReadingTracker } from "../core/reading-tracker.js";
 import { Icons } from "../ui/icons.js";
 import { UIComponents } from "../ui/components.js";
@@ -136,6 +137,9 @@ function fallbackCopyText(text, onSuccess) {
 }
 
 function wireAyahActions(container, surahData, sNum, isUr) {
+  const screen = container.querySelector(".screen");
+  if (screen && !state.isKiosk) wireAyahMore(screen, surahData);
+
   // Bookmark button
   container.querySelectorAll(".btn-ayah-bookmark").forEach((btn) => {
     btn.addEventListener("click", (e) => {
@@ -641,12 +645,12 @@ export async function renderQuranScreen(container, params = []) {
                   </svg>
                 </button>
                 <button type="button" class="btn-ayah-action btn-ayah-share" data-share-ayah="${sNum}:${aNum}" aria-label="${t("shareTitle", state.lang)}">${state.isKiosk ? Icons.qr(16) : Icons.share(16)}</button>
-                <button type="button" class="btn-ayah-action btn-ayah-copy" data-copy-ayah="${sNum}:${aNum}" aria-label="${t("copiedToClipboard", state.lang)}">
+                ${state.isKiosk ? `<button type="button" class="btn-ayah-action btn-ayah-copy" data-copy-ayah="${sNum}:${aNum}" aria-label="${t("copiedToClipboard", state.lang)}">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                   </svg>
-                </button>
+                </button>` : moreButton(sNum, aNum)}
               </div>
             </div>
             <div class="interlinear-flow-row ${isHifzActive ? 'hifz-blurred-text' : ''}" id="wbw-flow-row" dir="rtl">
@@ -1150,9 +1154,9 @@ function renderMushafView(container, surahData, sNum, aNum, totalAyahs, isUr) {
               <svg width="16" height="16" viewBox="0 0 24 24" fill="${aBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
             </button>
             <button type="button" class="btn-ayah-action btn-ayah-share" data-share-ayah="${sNum}:${a.number}" aria-label="${t("shareTitle", state.lang)}">${state.isKiosk ? Icons.qr(16) : Icons.share(16)}</button>
-            <button type="button" class="btn-ayah-action btn-ayah-copy" data-copy-ayah="${sNum}:${a.number}" aria-label="${t("copiedToClipboard", state.lang)}">
+            ${state.isKiosk ? `<button type="button" class="btn-ayah-action btn-ayah-copy" data-copy-ayah="${sNum}:${a.number}" aria-label="${t("copiedToClipboard", state.lang)}">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            </button>
+            </button>` : moreButton(sNum, a.number)}
             <button type="button" class="btn-memorized-toggle ${aMem ? 'active' : ''}" data-memorized-surah="${sNum}" data-memorized-ayah="${a.number}">
               <span class="mem-icon">${aMem ? Icons.check(14) : Icons.circle(14)}</span>
               <span>${t("memorized", state.lang)}</span>
@@ -1176,9 +1180,9 @@ function renderMushafView(container, surahData, sNum, aNum, totalAyahs, isUr) {
               <svg width="16" height="16" viewBox="0 0 24 24" fill="${aBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
             </button>
             <button type="button" class="btn-ayah-action btn-ayah-share" data-share-ayah="${sNum}:${a.number}" aria-label="${t("shareTitle", state.lang)}">${state.isKiosk ? Icons.qr(16) : Icons.share(16)}</button>
-            <button type="button" class="btn-ayah-action btn-ayah-copy" data-copy-ayah="${sNum}:${a.number}" aria-label="${t("copiedToClipboard", state.lang)}" style="margin: 0 2px;">
+            ${state.isKiosk ? `<button type="button" class="btn-ayah-action btn-ayah-copy" data-copy-ayah="${sNum}:${a.number}" aria-label="${t("copiedToClipboard", state.lang)}" style="margin: 0 2px;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            </button>
+            </button>` : moreButton(sNum, a.number)}
             <button type="button" class="btn-memorized-toggle ${aMem ? 'active' : ''}" data-memorized-surah="${sNum}" data-memorized-ayah="${a.number}" style="margin: 0 4px;">
               <span class="mem-icon">${aMem ? Icons.check(14) : Icons.circle(14)}</span>
               <span>${t("memorized", state.lang)}</span>
@@ -1197,6 +1201,7 @@ function renderMushafView(container, surahData, sNum, aNum, totalAyahs, isUr) {
             ` : ""}
           </div>
         ` : ""}
+        ${noteSlot(sNum, a.number)}
       </div>
     `;
   }).join("");

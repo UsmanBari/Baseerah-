@@ -2373,6 +2373,135 @@
     },
     "پلان": {
       "reason": "Urdu UI label (Complete Quran Plan / word-part pronouns)"
+    },
+    "مارک": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "مائیک": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "ضروری": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "جلدی": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "بالکل": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "رکھتی": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "سبق": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "خیالات،": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "ریکارڈنگ": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "کریں،": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "لائیں": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "سنیں،": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "ہے،": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "پر۔": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "انگریزی،": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "مٹ": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "تین": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "املا": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "ہونا": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "ملا۔": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "نقطے": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "لگتا": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "پہلی": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "اہم": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "سکی": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "تبدیلی": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "سیٹنگز": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "چلے": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "نوٹس": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "حالیہ": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "موازنہ": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "رہتی": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "آزمائیں": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "دبائیں،": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "قاری،": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "لکھیں۔": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "نوٹ": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "تھوڑا": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "دیا": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "بک": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "دیں،": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "اپنی": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
+    },
+    "شامل": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
     }
   },
   "js/core/morphology.js": {
@@ -11813,6 +11942,30 @@
     },
     "موڈ": {
       "reason": "UI message in Urdu"
+    }
+  },
+  "js/core/search.js": {
+    "یسین": {
+      "reason": "Letter-form folding / surah name alias for search"
+    },
+    "سورت": {
+      "reason": "Letter-form folding / surah name alias for search"
+    },
+    "سوره": {
+      "reason": "Letter-form folding / surah name alias for search"
+    },
+    "ال": {
+      "reason": "Letter-form folding / surah name alias for search"
+    }
+  },
+  "js/core/text-match.js": {
+    "یس": {
+      "reason": "Letter-form folding / surah name alias for search"
+    }
+  },
+  "js/screens/search.js": {
+    "صبر": {
+      "reason": "Approved Urdu UI string for search, saved, notes and recite screens"
     }
   }
 }

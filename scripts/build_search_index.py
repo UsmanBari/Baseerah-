@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 scripts/build_search_index.py
-Builds a compact offline search index (data/search_index.js) from verified surahs data.
-Strips diacritics for fast normalized Arabic search, and indexes Urdu & English text snippets.
+Builds a compact offline search index (data/search_text.js) from verified surahs data.
+Strips diacritics for fast normalized Arabic search, and indexes the full Urdu & English translations (without footnote numbers).
 """
 import os
 import re
@@ -35,16 +35,13 @@ def normalize_arabic(text):
     text = text.replace('\u0640', '')
     return ' '.join(text.split())
 
-def clean_snippet(text, max_len=75):
+def clean_text(text):
     if not text:
         return ""
     # Remove HTML and footnotes
     text = re.sub(r'<[^>]+>', '', text)
     text = re.sub(r'\[\d+\]', '', text)
-    text = ' '.join(text.split())
-    if len(text) > max_len:
-        return text[:max_len] + '...'
-    return text
+    return ' '.join(text.split())
 
 def build_search_index():
     entries = []
@@ -68,18 +65,18 @@ def build_search_index():
         for ayah in surah_data['ayahs']:
             a_num = ayah['number']
             ar_norm = normalize_arabic(ayah.get('arFull', ''))
-            ur_snip = clean_snippet(ayah.get('ur', ''))
-            en_snip = clean_snippet(ayah.get('en', ''))
+            ur_text = clean_text(ayah.get('ur', ''))
+            en_text = clean_text(ayah.get('en', ''))
             
             entries.append({
                 's': s_num,
                 'a': a_num,
                 'ar': ar_norm,
-                'ur': ur_snip,
-                'en': en_snip
+                'ur': ur_text,
+                'en': en_text
             })
             
-    out_path = os.path.join(BASE_DIR, 'data', 'search_index.js')
+    out_path = os.path.join(BASE_DIR, 'data', 'search_text.js')
     with open(out_path, 'w', encoding='utf-8') as f:
         f.write('/* Generated offline search index for Baseerah (6,236 Ayahs) */\n')
         f.write('window.BASEERAH_SEARCH_INDEX = ')

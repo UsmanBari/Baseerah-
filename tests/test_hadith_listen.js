@@ -35,7 +35,7 @@ const chapter = (b, c) => JSON.parse(fs.readFileSync(path.join(root, "data", "ha
     // Home: six tools including Hadith and Listen
     await p.goto(`http://localhost:${PORT}/#home`);
     await p.waitForSelector(".tile-hadith-card");
-    assert.strictEqual(await p.locator(".home-tool").count(), 5, "five home tools");
+    assert.strictEqual(await p.locator(".home-tool").count(), 6, "six home tools");
     assert.strictEqual(await p.locator(".home-tool[data-nav='listen']").count(), 1, "Listen tool");
     await p.locator(".tile-hadith-card").click();
     await p.waitForSelector(".hd-book");

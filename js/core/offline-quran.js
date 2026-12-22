@@ -6,7 +6,7 @@ const TEXT_CACHE = "baseerah-quran-text-v1";
 const SURAH_COUNT = 114;
 const pad3 = (n) => String(n).padStart(3, "0");
 const EXTRA_FILES = [
-  "data/search_index.js", "data/metadata_extended.js", "data/word_freq.js", "data/vocab.js", "data/roots.json", "data/pages.json",
+  "data/search_text.js", "data/metadata_extended.js", "data/word_freq.js", "data/vocab.js", "data/roots.json", "data/pages.json",
   // Hadith cited in Learn Namaz (tap a reference to read it), so the kiosk shows them offline too.
   "data/hadith/index.json", "data/hadith/bukhari/10.json", "data/hadith/bukhari/60.json", "data/hadith/muslim/4.json", "data/hadith/muslim/6.json",
   ...Array.from({ length: 114 }, (_, i) => `data/morph/${pad3(i + 1)}.json`),

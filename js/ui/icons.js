@@ -46,5 +46,11 @@ export const Icons = {
   scroll: (s = 20) => svg(`<path ${stroke} d="M7 3.5h11a2.5 2.5 0 0 1 2.5 2.5v1.5H17"/><path ${stroke} d="M17 7.5V18a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18v-1.5H14v1.5a2.5 2.5 0 0 0 2.5 2.5"/><path ${stroke} d="M7 3.5A2.5 2.5 0 0 0 4.5 6v10.5M8.5 8.5h5M8.5 12h5"/>`, s),
   skipBack: (s = 22) => svg(`<path d="M18 6.2v11.6a.9.9 0 0 1-1.38.76L8.2 13.2v4.3a.9.9 0 0 1-1.8 0v-11a.9.9 0 0 1 1.8 0v4.3l8.42-5.36A.9.9 0 0 1 18 6.2z" fill="currentColor"/>`, s),
   skipFwd: (s = 22) => svg(`<path d="M6 6.2v11.6a.9.9 0 0 0 1.38.76l8.42-5.36v4.3a.9.9 0 0 0 1.8 0v-11a.9.9 0 0 0-1.8 0v4.3L7.38 5.44A.9.9 0 0 0 6 6.2z" fill="currentColor"/>`, s),
-  bell: (s = 18) => svg(`<path ${stroke} d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/>`, s)
+  bell: (s = 18) => svg(`<path ${stroke} d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/>`, s),
+  homeIcon: (s = 20) => svg(`<path ${stroke} d="M3.5 11.2L12 4l8.5 7.2"/><path ${stroke} d="M5.8 9.6V20h12.4V9.6"/><path ${stroke} d="M10 20v-5.2h4V20"/>`, s),
+  more: (s = 20) => svg('<circle cx="5.5" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="18.5" cy="12" r="1.9" fill="currentColor"/>', s),
+  note: (s = 20) => svg(`<path ${stroke} d="M5 4h14v11l-5 5H5z"/><path ${stroke} d="M14 20v-5h5M8.5 8.5h7M8.5 12h4"/>`, s),
+  copy: (s = 20) => svg(`<rect ${stroke} x="9" y="9" width="12" height="12" rx="2"/><path ${stroke} d="M5 15H4a1.5 1.5 0 0 1-1.5-1.5V4A1.5 1.5 0 0 1 4 2.5h9.5A1.5 1.5 0 0 1 15 4v1"/>`, s),
+  stop: (s = 20) => svg('<rect x="6.5" y="6.5" width="11" height="11" rx="2.2" fill="currentColor"/>', s),
+  history: (s = 18) => svg(`<path ${stroke} d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5"/><path ${stroke} d="M4 4v4.5h4.5M12 8v4.5l3 1.8"/>`, s)
 };

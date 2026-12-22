@@ -3,6 +3,8 @@
  * scripts/build_hadith.py into data/hadith/. Each chapter file holds rows
  * [number, arabic, urdu, english, refBook, refHadith]. */
 
+import { fold, prepareQuery, scoreText } from "./text-match.js";
+
 const BASE = "./data/hadith";
 const SAVED_KEY = "baseerah_hadith_saved";
 let indexPromise = null;
@@ -54,30 +56,41 @@ export const Hadith = {
   },
 
   /**
-   * Searches one book (all chapters, loaded one by one). Matches English,
-   * Urdu, Arabic (Arabic and Urdu without diacritics). onProgress(done, total).
+   * Searches one book: English for Latin letters, Urdu and Arabic otherwise.
+   * Every chapter is read, so the closest matches come first.
+   * onProgress(done, total) is called per chapter.
    */
   async search(bookId, query, { limit = 60, onProgress, signal } = {}) {
     const b = await this.book(bookId);
-    const q = normalise(query);
-    if (!b || q.length < 2) return [];
-    const words = q.split(" ").filter(Boolean);
+    const q = prepareQuery(query);
+    if (!b || !q) return [];
     const out = [];
     let done = 0;
-    for (const c of b.chapters) {
-      if (signal && signal.aborted) break;
-      const rows = await this.chapter(bookId, c.n);
-      for (const h of rows) {
-        const hay = h._norm || (h._norm = normalise(`${h.en} ${h.ur} ${h.ar}`));
-        if (words.every((w) => hay.includes(w))) {
-          out.push({ ...h, chapter: c.n, chapterName: c.name });
-          if (out.length >= limit) { onProgress && onProgress(b.chapters.length, b.chapters.length); return out; }
+    const queue = b.chapters.slice();
+    const worker = async () => {
+      while (queue.length && !(signal && signal.aborted)) {
+        const c = queue.shift();
+        const rows = await this.chapter(bookId, c.n);
+        for (const h of rows) {
+          let score;
+          if (q.arabic) {
+            if (h._fUr === undefined) { h._fUr = fold(h.ur); h._fAr = fold(h.ar); }
+            score = Math.max(scoreText(h._fUr, q), scoreText(h._fAr, q));
+          } else {
+            if (h._fEn === undefined) h._fEn = fold(h.en);
+            score = scoreText(h._fEn, q);
+          }
+          if (score) out.push({ ...h, score, chapter: c.n, chapterName: c.name });
         }
+        done++;
+        if (onProgress) onProgress(done, b.chapters.length);
       }
-      done++;
-      if (onProgress) onProgress(done, b.chapters.length);
-    }
-    return out;
+    };
+    await Promise.all([1, 2, 3, 4, 5, 6].map(worker));
+    out.sort((x, y) => y.score - x.score || x.n - y.n);
+    const top = out.slice(0, limit);
+    top.total = out.length;
+    return top;
   },
 
   getSaved() {
@@ -99,17 +112,4 @@ export const Hadith = {
 
 function toHadith(r) {
   return { n: r[0], ar: r[1] || "", ur: r[2] || "", en: r[3] || "", refBook: r[4], refHadith: r[5] };
-}
-
-/** Lower-case, strip Arabic diacritics and tatweel, unify alef/yeh forms, squash spaces. */
-export function normalise(s) {
-  return String(s || "")
-    .toLowerCase()
-    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")      // diacritics, tatweel
-    .replace(/[\u0622\u0623\u0625\u0671]/g, "\u0627")                // alef forms -> plain alef
-    .replace(/[\u0649\u064A]/g, "\u06CC")                              // Arabic yeh, alef maqsura -> Urdu yeh
-    .replace(/\u0643/g, "\u06A9")                                       // Arabic kaf -> Urdu kaf
-    .replace(/[`'’‘"“”(),.:;!?]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
 }

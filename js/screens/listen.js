@@ -1,6 +1,7 @@
 /* Baseerah — Listen mode screen (#listen/<surah>/<ayah>), phone app only.
  * Arabic recitation, then the recorded Urdu or English translation, ayah after
  * ayah. Shows the app's own Arabic and translation text for the ayah playing. */
+import { ayahText } from "../core/ayah-text.js";
 import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
 import { router } from "../core/router.js";
@@ -114,7 +115,7 @@ export function renderListenScreen(container, params = []) {
       if (shownKey !== key) return;
       const ay = data.ayahs.find((x) => x.number === st.ayah);
       if (!ay) return;
-      arEl.textContent = ay.arFull || "";
+      arEl.textContent = ayahText(ay);
       const tr = listenPrefs().tr;
       const text = (tr === "en" ? ay.en : ay.ur || ay.en) || "";
       trEl.textContent = tr === "off" ? "" : text.replace(/\[\d+\]/g, "").trim();

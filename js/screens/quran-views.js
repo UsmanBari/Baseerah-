@@ -14,6 +14,7 @@ import { Integrity } from "../core/integrity.js";
 import { audioManager } from "../core/audio.js";
 import { UIComponents } from "../ui/components.js";
 import { Icons } from "../ui/icons.js";
+import { moreButton, noteSlot, wireAyahMore } from "../ui/ayah-sheet.js";
 import { renderArabicWordHtml, getMorphology } from "../core/morphology.js";
 
 const pad3 = (n) => String(n).padStart(3, "0");
@@ -331,13 +332,15 @@ export async function renderMeaningView(container, surahData, sNum, aNum) {
       <article class="mv-ayah" id="mv-ayah-${a.number}" data-ayah="${a.number}">
         <div class="mv-top">
           <span class="mv-num">${sNum}:${a.number}</span>
+          <span class="mv-actions">${state.isKiosk ? "" : moreButton(sNum, a.number, "mv-more")}
           <button type="button" class="mv-play" data-play="${a.number}" aria-label="${t("playAyah", state.lang)}">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-          </button>
+          </button></span>
         </div>
         <p class="mv-ar" dir="rtl">${ar}</p>
         <p class="mv-gloss ${glossLang}" dir="${glossLang === "ur" ? "rtl" : "ltr"}" lang="${glossLang}">${gl}</p>
         ${showFull && full ? `<p class="mv-full ${glossLang}" dir="${glossLang === "ur" ? "rtl" : "ltr"}" lang="${glossLang}">${esc(full).replace(/\[(\d+)\]/g, "")}</p>` : ""}
+        ${noteSlot(sNum, a.number)}
       </article>`;
   };
   container.innerHTML = `
@@ -358,6 +361,7 @@ export async function renderMeaningView(container, surahData, sNum, aNum) {
     </div>`;
 
   const rerender = () => renderMeaningViewRoute(container, sNum, aNum);
+  if (!state.isKiosk) wireAyahMore(container.querySelector(".mv-list"), surahData);
   wireHeader(container, rerender);
   container.querySelectorAll("[data-mv-tajweed]").forEach((b) => b.addEventListener("click", () => {
     state.settings.meaningTajweed = !tajweedOn;

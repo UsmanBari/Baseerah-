@@ -16,6 +16,10 @@ import { renderQiblaScreen } from "./screens/qibla.js";
 import { renderTasbeehScreen } from "./screens/tasbeeh.js";
 import { renderHadithScreen } from "./screens/hadith.js";
 import { renderListenScreen } from "./screens/listen.js";
+import { renderSearchScreen } from "./screens/search.js";
+import { renderSavedScreen } from "./screens/saved.js";
+import { initBottomNav } from "./ui/bottom-nav.js";
+import { initOverlays } from "./ui/overlays.js";
 import { renderAdminScreen } from "./screens/admin.js";
 import { renderAttractScreen } from "./screens/attract.js";
 import { renderNotFoundScreen } from "./screens/notfound.js";
@@ -93,6 +97,8 @@ router.register("qibla", phoneOnly(renderQiblaScreen));
 router.register("tasbeeh", phoneOnly(renderTasbeehScreen));
 router.register("hadith", renderHadithScreen); // Quran, Namaz and Hadith: on the kiosk too
 router.register("listen", phoneOnly(renderListenScreen));
+router.register("saved", phoneOnly(renderSavedScreen));
+router.register("search", renderSearchScreen); // on the kiosk too
 // Opened by the daily "Quran time" notification: jump to where the person left off.
 router.register("continue", () => {
   let target = "quran/1/1";
@@ -188,4 +194,6 @@ NotificationManager.init();
 
 // Boot application
 applyPreferences();
+initOverlays();
+initBottomNav();
 router.resolveRoute();
