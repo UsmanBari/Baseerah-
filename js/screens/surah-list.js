@@ -4,46 +4,20 @@ import { biLabel, t, toUrduDigits } from "../core/i18n.js";
 import { router } from "../core/router.js";
 import { Icons } from "../ui/icons.js";
 import { UIComponents } from "../ui/components.js";
+import { findSurahs } from "../core/search.js";
 
 let activeTab = "surahs"; // "surahs" | "juz"
 let searchQuery = "";
-let isSearchIndexLoading = false;
-let searchIndexPromise = null;
-
-function loadSearchIndexAsync(onComplete) {
-  if (typeof window === "undefined") return;
-  if (window.BASEERAH_SEARCH_INDEX) {
-    if (typeof onComplete === "function") onComplete();
-    return;
-  }
-  if (!searchIndexPromise) {
-    isSearchIndexLoading = true;
-    searchIndexPromise = new Promise((resolve) => {
-      const script = document.createElement("script");
-      script.src = "data/search_index.js";
-      script.onload = () => {
-        isSearchIndexLoading = false;
-        resolve(window.BASEERAH_SEARCH_INDEX || []);
-        if (typeof onComplete === "function") onComplete();
-      };
-      script.onerror = () => {
-        isSearchIndexLoading = false;
-        resolve([]);
-        if (typeof onComplete === "function") onComplete();
-      };
-      document.head.appendChild(script);
-    });
-  } else if (typeof onComplete === "function") {
-    searchIndexPromise.then(onComplete);
-  }
-}
 
 export function renderSurahListScreen(container, params = []) {
   if (params[0] === "juz") {
     activeTab = "juz";
   }
-  const focusSearch = params[0] === "search";
-  if (focusSearch) activeTab = "surahs";
+  if (params[0] === "search") { // old links
+    history.replaceState(history.state, "", "#search");
+    router.resolveRoute();
+    return;
+  }
 
   const isUr = state.lang === "ur";
   const surahs = window.BASEERAH_INDEX || [];
@@ -83,7 +57,7 @@ export function renderSurahListScreen(container, params = []) {
             <circle cx="11" cy="11" r="8"/>
             <line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
-          <input type="text" id="surah-search-input" class="search-input" placeholder="${t("searchPlaceholder", state.lang)}" value="${searchQuery}" autocomplete="off">
+          <input type="text" id="surah-search-input" class="search-input" placeholder="${t("searchPlaceholder", state.lang)}" value="${searchQuery.replace(/"/g, "&quot;")}" autocomplete="off">
           ${searchQuery ? '<button type="button" id="clear-search-btn" class="search-clear-btn" aria-label="Clear search">' + Icons.close(16) + '</button>' : ""}
         </div>
       </div>
@@ -111,24 +85,12 @@ export function renderSurahListScreen(container, params = []) {
   // Wire search
   const searchInput = container.querySelector("#surah-search-input");
   if (searchInput) {
-    searchInput.addEventListener("focus", () => {
-      loadSearchIndexAsync();
-    });
     searchInput.addEventListener("input", (e) => {
       searchQuery = e.target.value.trim().toLowerCase();
       const content = container.querySelector(".list-content-container");
-      if (content) {
-        content.innerHTML = activeTab === "surahs" ? renderSurahGrid(surahs, searchQuery, isUr) : renderJuzGrid(juzList, searchQuery, isUr);
-        wireCards(content);
-      }
-      if (searchQuery.length >= 2 && !window.BASEERAH_SEARCH_INDEX) {
-        loadSearchIndexAsync(() => {
-          if (content && searchInput.value.trim().toLowerCase() === searchQuery) {
-            content.innerHTML = activeTab === "surahs" ? renderSurahGrid(surahs, searchQuery, isUr) : renderJuzGrid(juzList, searchQuery, isUr);
-            wireCards(content);
-          }
-        });
-      }
+      if (!content) return;
+      content.innerHTML = activeTab === "surahs" ? renderSurahGrid(surahs, searchQuery, isUr) : renderJuzGrid(juzList, searchQuery, isUr);
+      wireCards(content);
     });
   }
 
@@ -141,13 +103,12 @@ export function renderSurahListScreen(container, params = []) {
   }
 
   wireCards(container);
-  if (focusSearch) {
-    const si = container.querySelector("#surah-search-input");
-    if (si) { si.focus(); loadSearchIndexAsync(); }
-  }
 }
 
 function wireCards(container) {
+  container.querySelectorAll("[data-search-text]").forEach((b) => {
+    b.addEventListener("click", () => router.navigate(`search/${encodeURIComponent(searchQuery)}`));
+  });
   container.querySelectorAll("[data-surah]").forEach((card) => {
     card.addEventListener("click", () => {
       const s = card.getAttribute("data-surah");
@@ -157,73 +118,16 @@ function wireCards(container) {
   });
 }
 
-function getSearchEmptyHtml(isUr, query, isLoading) {
-  if (isLoading && query.length >= 2) {
-    const text = isUr ? "تلاش تیار ہو رہی ہے..." : "Preparing search...";
-    return `<div class="search-loading-skeleton" style="text-align: center; padding: 36px 16px;">
-      <div class="loader-logo-pulse" style="width: 24px; height: 24px; margin: 0 auto 10px;"></div>
-      <p class="muted" style="font-size: 14px;">${text}</p>
-    </div>`;
-  }
-  if (!query) return "";
-  const title = isUr ? `"${query}" کے لیے کوئی نتیجہ نہیں ملا` : `No results found for "${query}"`;
-  const hint = isUr ? "سورت کا نام، لفظ یا نمبر تلاش کرنے کی کوشش کریں" : "Try searching by surah name, word, or number";
-  return `<div class="search-empty-state" style="text-align: center; padding: 48px 16px;">
-    <div style="margin: 0 auto 12px; width: 44px; color: var(--color-gold-cream);">${Icons.search(44)}</div>
-    <p style="font-size: 16px; font-weight: 700; color: var(--color-primary-text);">${title}</p>
-    <p class="muted" style="font-size: 13px; margin-top: 8px;">${hint}</p>
-  </div>`;
+/** Not a surah name? Look for it in the text of the Quran and Hadith instead. */
+function searchTextButton(query) {
+  if (query.length < 2) return "";
+  const safe = query.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  return `<button type="button" class="sr-to-hadith" data-search-text>${Icons.search(20)}<span>${t("searchInText", state.lang)} “<bdi>${safe}</bdi>”</span>${Icons.arrowRight(16)}</button>`;
 }
 
 function renderSurahGrid(surahs, query, isUr) {
-  const filtered = surahs.filter((s) => {
-    if (!query) return true;
-    const matchNum = String(s.number).includes(query);
-    const matchEn = (s.nameEn || "").toLowerCase().includes(query);
-    const matchAr = (s.nameAr || "").includes(query);
-    return matchNum || matchEn || matchAr;
-  });
-
-  // Ayah search from offline search index
-  let matchingAyahs = [];
-  if (query && query.length >= 2 && window.BASEERAH_SEARCH_INDEX) {
-    const qNorm = query.toLowerCase();
-    matchingAyahs = window.BASEERAH_SEARCH_INDEX.filter((entry) => {
-      return (entry.ar && entry.ar.includes(qNorm)) ||
-        (entry.ur && entry.ur.includes(qNorm)) ||
-        (entry.en && entry.en.toLowerCase().includes(qNorm));
-    }).slice(0, 15);
-  }
-
-  const emptyOrLoading = (filtered.length === 0 && matchingAyahs.length === 0)
-    ? getSearchEmptyHtml(isUr, query, isSearchIndexLoading)
-    : "";
-
+  const filtered = query ? findSurahs(query) : surahs;
   return `
-    ${matchingAyahs.length > 0 ? `
-      <div class="search-ayahs-section" style="margin-bottom: 24px;">
-        <h3 class="search-section-title" style="font-size: 15px; font-weight: 700; color: var(--color-gold-cream); margin-bottom: 12px;">
-          ${isUr ? "متعلقہ آیات" : "Matching Verses"} (${matchingAyahs.length})
-        </h3>
-        <div class="search-ayahs-grid" style="display: flex; flex-direction: column; gap: 8px;">
-          ${matchingAyahs.map((a) => {
-            const sInfo = surahs.find(s => s.number === a.s) || { nameAr: "", nameEn: "" };
-            return `
-              <button type="button" class="search-ayah-card" data-surah="${a.s}" data-ayah="${a.a}" style="display: flex; flex-direction: column; text-align: right; padding: 10px 14px; background: var(--color-reading-surface); border: 1px solid var(--color-parchment-border); border-radius: 8px; cursor: pointer; gap: 4px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                  <span style="font-size: 14px; font-weight: 700; color: var(--color-primary);">${isUr ? `<span>${sInfo.nameAr}</span> <bdi dir="ltr">(<span class="urdu-num">${toUrduDigits(a.s)}</span>:<span class="urdu-num">${toUrduDigits(a.a)}</span>)</bdi>` : `<span>${sInfo.nameEn}</span> <bdi dir="ltr">(${a.s}:${a.a})</bdi>`}</span>
-                  <span style="font-size: 12px; color: var(--color-text-muted);">${a.s}:${a.a}</span>
-                </div>
-                <div style="font-family: var(--font-arabic); font-size: 15px; color: #222;" dir="rtl">${a.ar}</div>
-                ${a.ur ? `<div style="font-size: 12px; color: #555;" dir="rtl">${a.ur}</div>` : ""}
-                ${a.en ? `<div style="font-size: 12px; color: #666;" dir="ltr">${a.en}</div>` : ""}
-              </button>
-            `;
-          }).join("")}
-        </div>
-      </div>
-    ` : ""}
-
     ${filtered.length > 0 ? `
       <div class="surah-grid">
         ${filtered.map((s) => {
@@ -242,7 +146,8 @@ function renderSurahGrid(surahs, query, isUr) {
           `;
         }).join("")}
       </div>
-    ` : emptyOrLoading}
+    ` : ""}
+    ${query ? searchTextButton(query) : ""}
   `;
 }
 
@@ -262,7 +167,7 @@ function renderJuzGrid(juzList, query, isUr) {
       <div class="search-empty-state" style="text-align: center; padding: 48px 16px;">
         <div style="margin: 0 auto 12px; width: 44px; color: var(--color-gold-cream);">${Icons.search(44)}</div>
         <p style="font-size: 16px; font-weight: 700; color: var(--color-primary-text);">
-          ${isUr ? `"${query}" کے لیے کوئی پارہ نہیں ملا` : `No Juz found for "${query}"`}
+          ${isUr ? "کوئی پارہ نہیں ملا" : "No juz found"}
         </p>
         <p class="muted" style="font-size: 13px; margin-top: 8px;">
           ${isUr ? "پارہ کا نمبر یا نام تلاش کرنے کی کوشش کریں" : "Try searching by juz number or name"}

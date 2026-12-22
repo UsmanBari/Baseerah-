@@ -186,7 +186,7 @@ async function shareOrDownload(blob, name, text) {
   return "downloaded";
 }
 
-function sheetShell(title, bodyHtml) {
+export function sheetShell(title, bodyHtml) {
   const sheet = document.createElement("div");
   sheet.className = "bottom-sheet-overlay active";
   sheet.setAttribute("role", "dialog");

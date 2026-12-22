@@ -10,8 +10,8 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "DENY"
-    Permissions-Policy = "interest-cohort=(), camera=(), microphone=(), geolocation=(self)"
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self' https://everyayah.com https://*.everyayah.com https://verses.quran.com https://audio.qurancdn.com; connect-src 'self' https://everyayah.com https://*.everyayah.com https://verses.quran.com https://audio.qurancdn.com; frame-ancestors 'none';"
+    Permissions-Policy = "interest-cohort=(), camera=(), microphone=(self), geolocation=(self)"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self' blob: https://everyayah.com https://*.everyayah.com https://verses.quran.com https://audio.qurancdn.com; connect-src 'self' https://everyayah.com https://*.everyayah.com https://verses.quran.com https://audio.qurancdn.com; frame-ancestors 'none';"
 
 [[headers]]
   for = "/data/*"

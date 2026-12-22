@@ -68,6 +68,15 @@ async function run() {
       await page.evaluate(() => { window.baseerahState.settings.readingMode = 'wbw'; window.baseerahState.notify(); window.baseerahRouter.resolveRoute(); });
       await page.waitForSelector('.wbw-interlinear-tile', { timeout: 8000 });
     }},
+    { name: 'Search results (#search/mercy)', hash: '#search/mercy', setup: async (page) => {
+      await page.waitForSelector('.sr-ayah mark', { timeout: 15000 });
+    }},
+    { name: 'Search start (#search)', hash: '#search', setup: async (page) => {
+      await page.waitForSelector('.sr-chip', { timeout: 8000 });
+    }},
+    { name: 'Saved (#saved)', hash: '#saved', setup: async (page) => {
+      await page.waitForSelector('.screen-saved', { timeout: 8000 });
+    }},
     { name: 'Namaz Steps Screen (#namaz/steps)', hash: '#namaz/steps', setup: async (page) => {
       await page.waitForSelector('.namaz-steps-rail', { timeout: 8000 });
     }},

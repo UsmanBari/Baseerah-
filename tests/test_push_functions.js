@@ -12,6 +12,7 @@
  */
 import assert from "node:assert";
 import crypto from "node:crypto";
+import fs from "node:fs";
 
 process.env.VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || "test-public";
 process.env.VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || "test-private";
@@ -185,11 +186,20 @@ function savedRecord(over = {}) {
   assert(/\((Sahih al-Bukhari|Sahih Muslim) \d+\)$/.test(due[0].body));
   // A different hadith on consecutive days, and no repeat within the list length.
   const seen = new Set();
-  for (let d = 0; d < 200; d++) {
+  for (let d = 0; d < HADITH_EN.length; d++) {
     const tag = new Date(Date.UTC(2027, 0, 1) + d * 86400000).toISOString().slice(0, 10);
     seen.add(hadithReminderFor(rec, tag).url);
   }
-  assert.strictEqual(seen.size, 200, "no repeats over 200 days");
+  assert(HADITH_EN.length >= 100, "at least 100 hadith to rotate through");
+  assert.strictEqual(seen.size, HADITH_EN.length, "every hadith is used once before any repeats");
+  // The list is hand-picked: exactly the numbers in the reviewed file, text unchanged from the data.
+  const picks = JSON.parse(fs.readFileSync(new URL("../scripts/daily_hadith_picks.json", import.meta.url), "utf8"));
+  assert.deepStrictEqual(HADITH_EN.map((r) => `${r[0]}:${r[1]}`), ["bukhari", "muslim"].flatMap((b) => picks[b].map((n) => `${b}:${n}`)));
+  for (const [b, n, c, text] of HADITH_EN) {
+    const src = JSON.parse(fs.readFileSync(new URL(`../data/hadith/${b}/${c}.json`, import.meta.url), "utf8")).find((r) => r[0] === n);
+    assert(src && src[1] && src[2], `${b} ${n} has Arabic and Urdu`);
+    assert.strictEqual(text, src[3].trim(), `${b} ${n} text unchanged`);
+  }
   assert.strictEqual(dueNotifications({ ...rec, hadithReminder: { enabled: false, minuteOfDay: 1260 } }, new Date("2026-11-23T16:00:00Z")).length, 0, "can be switched off");
   const at8 = dueNotifications({ ...rec, hadithReminder: { enabled: true, minuteOfDay: 8 * 60 } }, new Date("2026-11-23T03:00:00Z"));
   assert.strictEqual(at8.length, 1, "custom time works");

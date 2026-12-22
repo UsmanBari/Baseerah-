@@ -1,0 +1,5 @@
+{
+  "about": "Hadith for the daily notification and the 'Hadith of the day' card. Chosen one by one: complete on its own, clear without extra context, suitable for all ages. Numbers are the numbers used in data/hadith. Text is never stored here; scripts/build_daily_hadith.py copies it unchanged from the data.",
+  "bukhari": [9, 10, 13, 28, 55, 611, 636, 645, 707, 887, 1409, 1426, 1434, 1476, 1480, 1898, 1923, 1933, 1957, 2447, 2448, 2457, 2472, 2585, 2595, 5009, 5027, 5031, 5033, 5378, 5392, 5429, 5645, 5649, 5991, 6012, 6013, 6016, 6021, 6058, 6114, 6116, 6133, 6168, 6231, 6269, 6288, 6307, 6338, 6371, 6405, 6407, 6412, 6446, 6465, 6490, 6552, 7392, 7404],
+  "muslim": [163, 196, 256, 2322, 2328, 2375, 2385, 2392, 2420, 2426, 6514, 6516, 6524, 6526, 6534, 6543, 6548, 6551, 6565, 6568, 6585, 6586, 6592, 6595, 6598, 6673, 6687, 6689, 6690, 6846, 6847, 6859, 6868, 6887, 6894, 6904, 6927, 6932, 6935, 6970, 6975, 7468]
+}

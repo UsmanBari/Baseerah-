@@ -2022,15 +2022,28 @@ export const UIComponents = {
   },
 
   /**
-   * Non-intrusive Toast
+   * Non-intrusive Toast. Options: { duration, action, onAction } adds one
+   * button (for example Undo) and keeps the toast a little longer.
    */
-  showToast(msg, duration = 3000) {
+  showToast(msg, options = 3000) {
+    const { action = "", onAction = null } = typeof options === "object" ? options : {};
+    const duration = typeof options === "number" ? options : options.duration || (action ? 6000 : 3000);
     const existing = document.querySelector(".baseerah-toast");
     if (existing) existing.remove();
 
     const toast = document.createElement("div");
     toast.className = "baseerah-toast";
+    toast.setAttribute("role", "status");
     toast.textContent = msg;
+    if (action && onAction) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "toast-action";
+      b.textContent = action;
+      b.addEventListener("click", () => { toast.remove(); onAction(); });
+      toast.classList.add("has-action");
+      toast.appendChild(b);
+    }
     document.body.appendChild(toast);
 
     setTimeout(() => {
