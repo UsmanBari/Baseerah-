@@ -1,6 +1,8 @@
 /* Baseerah — Commercial Mosque Kiosk Entry Point (ES Module) */
 import { router } from "./core/router.js";
 import { state } from "./core/state.js";
+import { audioManager } from "./core/audio.js";
+import { UIComponents } from "./ui/components.js";
 import { Storage } from "./core/storage.js";
 import { t } from "./core/i18n.js";
 import { Idle } from "./core/idle.js";
@@ -18,6 +20,7 @@ import { renderHadithScreen } from "./screens/hadith.js";
 import { renderListenScreen } from "./screens/listen.js";
 import { renderSearchScreen } from "./screens/search.js";
 import { renderSavedScreen } from "./screens/saved.js";
+import { renderKhatamScreen } from "./screens/khatam.js";
 import { initBottomNav } from "./ui/bottom-nav.js";
 import { initOverlays } from "./ui/overlays.js";
 import { renderAdminScreen } from "./screens/admin.js";
@@ -58,15 +61,30 @@ window.addEventListener("unhandledrejection", (e) => handleGlobalError(e.reason)
 if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
   let hadController = !!navigator.serviceWorker.controller;
   let refreshing = false;
+  /* A new version is in place. Reloading at once could throw away a note or a
+   * recording, so it happens at a moment nobody notices: when the next screen
+   * opens or the app goes to the background. A small button does it right away. */
+  let updateReady = false;
+  const busy = () => document.body.classList.contains("has-overlay")
+    || audioManager.isPlayingAyah || audioManager.isPlayingBismillah || location.hash.startsWith("#listen")
+    || (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName));
+  const applyUpdate = () => {
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  };
+  window.addEventListener("hashchange", () => { if (updateReady && !busy()) applyUpdate(); });
+  document.addEventListener("visibilitychange", () => { if (updateReady && document.hidden && !busy()) applyUpdate(); });
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (!hadController) {
       hadController = true;
       return;
     }
-    if (refreshing) return;
-    refreshing = true;
-    console.info("New ServiceWorker activated and claimed clients — refreshing page.");
-    window.location.reload();
+    updateReady = true;
+    // Just opened and not touched yet: switch straight away.
+    const active = navigator.userActivation && navigator.userActivation.hasBeenActive;
+    if (!active && !busy()) { applyUpdate(); return; }
+    if (!state.isKiosk) UIComponents.showToast(t("updateReady", state.lang), { duration: 12000, action: t("updateNow", state.lang), onAction: applyUpdate });
   });
 
   window.addEventListener("load", () => {
@@ -97,6 +115,7 @@ router.register("qibla", phoneOnly(renderQiblaScreen));
 router.register("tasbeeh", phoneOnly(renderTasbeehScreen));
 router.register("hadith", renderHadithScreen); // Quran, Namaz and Hadith: on the kiosk too
 router.register("listen", phoneOnly(renderListenScreen));
+router.register("khatam", phoneOnly(renderKhatamScreen));
 router.register("saved", phoneOnly(renderSavedScreen));
 router.register("search", renderSearchScreen); // on the kiosk too
 // Opened by the daily "Quran time" notification: jump to where the person left off.

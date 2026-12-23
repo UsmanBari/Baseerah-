@@ -35,6 +35,10 @@ export function renderPlanScreen(container) {
         </section>
 
         ${plan ? planStatusHtml(plan) : planChooserHtml(isRamadan)}
+        <button type="button" class="home-khatam" id="btn-plan-group">
+          <span class="home-khatam-icon" aria-hidden="true">${Icons.users(24)}</span>
+          <span class="home-khatam-text"><strong>${t("khPlanTitle", state.lang)}</strong><small>${t("khHomeSub", state.lang)}</small></span>${Icons.arrowRight(18)}
+        </button>
       </main>
     </div>`;
 
@@ -44,6 +48,7 @@ export function renderPlanScreen(container) {
     try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) { /* ignore */ }
     renderPlanScreen(container);
   }));
+  container.querySelector("#btn-plan-group").addEventListener("click", () => router.navigate("khatam"));
   const goBtn = container.querySelector("#btn-plan-read");
   if (goBtn) goBtn.addEventListener("click", () => router.navigate(goBtn.getAttribute("data-go")));
   const stopBtn = container.querySelector("#btn-plan-stop");

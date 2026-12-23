@@ -13,7 +13,7 @@ const TABS = [
   { id: "namaz", route: "namaz", icon: Icons.mosque, label: "navNamaz" }
 ];
 /** Which tab each screen belongs to. Screens that are not listed have no bar. */
-const TAB_OF = { home: "home", surahs: "quran", juz: "quran", search: "search", hadith: "hadith", namaz: "namaz", saved: "home", plan: "home" };
+const TAB_OF = { home: "home", surahs: "quran", juz: "quran", search: "search", hadith: "hadith", namaz: "namaz", saved: "home", plan: "home", khatam: "home" };
 
 let nav = null;
 

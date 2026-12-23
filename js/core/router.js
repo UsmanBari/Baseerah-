@@ -30,6 +30,26 @@ class Router {
     return this.currentScreen;
   }
 
+  /**
+   * Some screens finish loading in the background. If the person has already
+   * moved on, that late result must not be drawn over the screen they are on
+   * now. So each new screen gets its own container: a late render ends up in
+   * the old, detached one. What was visible stays until the new screen draws.
+   */
+  freshContainer(screen) {
+    const old = document.getElementById("app-container");
+    if (!old || this.shownScreen === undefined || this.shownScreen === screen) {
+      this.shownScreen = screen;
+      return old;
+    }
+    this.shownScreen = screen;
+    const fresh = old.cloneNode(false);
+    for (const el of old.children) el.style.animation = "none";
+    fresh.append(...old.childNodes);
+    old.replaceWith(fresh);
+    return fresh;
+  }
+
   resolveRoute() {
     const rawHash = window.location.hash.replace(/^#\/?/, "") || "home";
     const parts = rawHash.split("/").map(decodeURIComponent);
@@ -63,7 +83,7 @@ class Router {
       this.currentScreen = "notfound";
       handler = this.routes.get("notfound") || this.routes.get("home");
     }
-    const appEl = document.getElementById("app-container");
+    const appEl = this.freshContainer(screen);
     if (handler && appEl) {
       handler(appEl, params);
       window.scrollTo(0, 0);
