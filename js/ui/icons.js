@@ -52,6 +52,5 @@ export const Icons = {
   note: (s = 20) => svg(`<path ${stroke} d="M5 4h14v11l-5 5H5z"/><path ${stroke} d="M14 20v-5h5M8.5 8.5h7M8.5 12h4"/>`, s),
   copy: (s = 20) => svg(`<rect ${stroke} x="9" y="9" width="12" height="12" rx="2"/><path ${stroke} d="M5 15H4a1.5 1.5 0 0 1-1.5-1.5V4A1.5 1.5 0 0 1 4 2.5h9.5A1.5 1.5 0 0 1 15 4v1"/>`, s),
   stop: (s = 20) => svg('<rect x="6.5" y="6.5" width="11" height="11" rx="2.2" fill="currentColor"/>', s),
-  history: (s = 18) => svg(`<path ${stroke} d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5"/><path ${stroke} d="M4 4v4.5h4.5M12 8v4.5l3 1.8"/>`, s),
-  users: (s = 20) => svg(`<circle ${stroke} cx="9" cy="8.5" r="3.3"/><path ${stroke} d="M2.8 19.5c.6-3.4 3-5.2 6.2-5.2s5.6 1.8 6.2 5.2"/><path ${stroke} d="M15.6 5.6a3 3 0 0 1 0 5.8M17.6 14.7c2 .6 3.2 2.2 3.6 4.8"/>`, s)
+  history: (s = 18) => svg(`<path ${stroke} d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5"/><path ${stroke} d="M4 4v4.5h4.5M12 8v4.5l3 1.8"/>`, s)
 };

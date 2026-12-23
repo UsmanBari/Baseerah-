@@ -74,9 +74,6 @@ async function run() {
     { name: 'Search start (#search)', hash: '#search', setup: async (page) => {
       await page.waitForSelector('.sr-chip', { timeout: 8000 });
     }},
-    { name: 'Group Khatam (#khatam)', hash: '#khatam', setup: async (page) => {
-      await page.waitForSelector('.kh-steps', { timeout: 8000 });
-    }},
     { name: 'Saved (#saved)', hash: '#saved', setup: async (page) => {
       await page.waitForSelector('.screen-saved', { timeout: 8000 });
     }},

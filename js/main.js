@@ -20,7 +20,6 @@ import { renderHadithScreen } from "./screens/hadith.js";
 import { renderListenScreen } from "./screens/listen.js";
 import { renderSearchScreen } from "./screens/search.js";
 import { renderSavedScreen } from "./screens/saved.js";
-import { renderKhatamScreen } from "./screens/khatam.js";
 import { initBottomNav } from "./ui/bottom-nav.js";
 import { initOverlays } from "./ui/overlays.js";
 import { renderAdminScreen } from "./screens/admin.js";
@@ -115,7 +114,6 @@ router.register("qibla", phoneOnly(renderQiblaScreen));
 router.register("tasbeeh", phoneOnly(renderTasbeehScreen));
 router.register("hadith", renderHadithScreen); // Quran, Namaz and Hadith: on the kiosk too
 router.register("listen", phoneOnly(renderListenScreen));
-router.register("khatam", phoneOnly(renderKhatamScreen));
 router.register("saved", phoneOnly(renderSavedScreen));
 router.register("search", renderSearchScreen); // on the kiosk too
 // Opened by the daily "Quran time" notification: jump to where the person left off.
