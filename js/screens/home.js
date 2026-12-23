@@ -9,6 +9,7 @@ import { PrayerEngine } from "../core/prayer-times.js";
 import { NotificationManager } from "../core/notifications.js";
 import { formatHijri, getHijriParts } from "../core/hijri.js";
 import { ReadingTracker } from "../core/reading-tracker.js";
+import { khatamHomeTile } from "./khatam.js";
 import { ayahText } from "../core/ayah-text.js";
 
 let tapCount = 0;
@@ -249,6 +250,7 @@ export async function renderHomeScreen(container) {
             <button type="button" class="home-tool" data-nav="tasbeeh">${Icons.beads(22)}<span>${t("toolTasbeeh", state.lang)}</span></button>
             <button type="button" class="home-tool" data-nav="listen">${Icons.headphones(22)}<span>${t("toolListen", state.lang)}</span></button>
             <button type="button" class="home-tool" data-nav="saved">${Icons.bookmark(22)}<span>${t("savedTitle", state.lang)}</span></button>
+            ${khatamHomeTile()}
           </nav>` : ""}
 
           <div class="home-tiles-grid">

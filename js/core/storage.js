@@ -342,6 +342,17 @@ export const Storage = {
     }
   },
 
+  /** Group Khatam: the key that proves which juz are yours, your name and your khatams. */
+  getKhatamIdentity() {
+    try {
+      const codes = JSON.parse(localStorage.getItem("baseerah_khatams") || "[]");
+      if (!Array.isArray(codes) || !codes.length) return null;
+      return { key: JSON.parse(localStorage.getItem("baseerah_khatam_key") || '""'), name: JSON.parse(localStorage.getItem("baseerah_khatam_name") || '""'), list: codes };
+    } catch (e) {
+      return null;
+    }
+  },
+
   /** Backup of the person's own data: bookmarks, memorized ayahs, notes, saved hadith, last read. */
   exportBackup() {
     return {
@@ -352,6 +363,7 @@ export const Storage = {
       memorized: this.getMemorized(),
       notes: this.getNotesMap(),
       savedHadith: this.getSavedHadith(),
+      khatam: this.getKhatamIdentity(),
       lastRead: this.getLastRead()
     };
   },
@@ -411,6 +423,18 @@ export const Storage = {
         hadith.push({ b: h.b, c: Number(h.c), n: Number(h.n), p: String(h.p || "").slice(0, 140), at: Number(h.at) || Date.now() });
       }
       localStorage.setItem(STORAGE_KEYS.SAVED_HADITH, JSON.stringify(hadith.slice(0, 500)));
+
+      // Only onto a phone that is not already part of a khatam: one phone, one key.
+      const kh = data.khatam;
+      if (kh && /^[a-f0-9]{32}$/.test(kh.key) && Array.isArray(kh.list) && !this.getKhatamIdentity()) {
+        const list = kh.list.filter((k) => k && /^[A-HJKMNP-Z2-9]{8}$/.test(k.code) && typeof k.title === "string" && Array.isArray(k.juz) && k.juz.length === 30
+          && k.juz.every((j) => j === null || (j && typeof j.n === "string"))).slice(0, 20);
+        if (list.length) {
+          localStorage.setItem("baseerah_khatam_key", JSON.stringify(kh.key));
+          localStorage.setItem("baseerah_khatam_name", JSON.stringify(String(kh.name || "").slice(0, 24)));
+          localStorage.setItem("baseerah_khatams", JSON.stringify(list));
+        }
+      }
 
       const lr = data.lastRead;
       if (lr && validRef(Number(lr.surah), Number(lr.ayah)) && !this.getLastRead()) {
